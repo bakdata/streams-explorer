@@ -1,6 +1,6 @@
 [project]
 name = "streams-explorer"
-version = "2.4.2"
+version = "2.4.3"
 description = "Explore Data Pipelines in Apache Kafka."
 readme = "README.md"
 authors = [{ name = "bakdata" }]
