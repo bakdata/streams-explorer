@@ -13,7 +13,7 @@ COPY ./frontend /build
 RUN npm run build
 
 # build stage 2: backend
-FROM python:3.10-slim AS backend
+FROM python:3.12-slim AS backend
 COPY --from=ghcr.io/astral-sh/uv:0.13.4 /uv /uvx /bin/
 
 ENV UV_COMPILE_BYTECODE=1 \
@@ -32,7 +32,7 @@ COPY ./backend /app
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked
 
-FROM python:3.10-slim AS prod
+FROM python:3.12-slim AS prod
 
 RUN apt-get -y update && \
     apt-get --no-install-recommends -y install graphviz && \
