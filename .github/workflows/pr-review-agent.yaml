@@ -27,6 +27,7 @@ jobs:
     env:
       TRUSTED_DIR: ${{ github.workspace }}/trusted
     steps:
+      # PR authors are maintainers, so the reviewer setup comes from the PR to preview changes to it
       - uses: actions/checkout@v7
         with:
           path: trusted
@@ -51,6 +52,7 @@ jobs:
           version: ${{ vars.MISE_VERSION }}
           working_directory: ${{ env.TRUSTED_DIR }}/.github/pr-review
 
+      # context files like AGENTS.md come from the PR on purpose, same as the reviewer setup
       - name: Review
         working-directory: pr
         env:
@@ -89,6 +91,7 @@ jobs:
       pull-requests: write
     name: Post
     steps:
+      # from the PR on purpose, same as the reviewer setup
       - uses: actions/checkout@v7
         with:
           sparse-checkout: /.github/pr-review/
