@@ -137,3 +137,14 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # composite job as required status check for branch protection
+  ci-success:
+    name: CI success
+    needs: [backend, frontend, docker]
+    if: ${{ always() }}
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Fail if any required job failed or was cancelled
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+        run: exit 1
