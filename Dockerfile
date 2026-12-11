@@ -16,9 +16,6 @@ RUN npm run build
 FROM python:3.10-slim AS backend
 COPY --from=ghcr.io/astral-sh/uv:0.13.4 /uv /uvx /bin/
 
-RUN apt-get -y update && \
-    apt-get --no-install-recommends -y install libc6-dev gcc libgraphviz-dev
-
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_NO_DEV=1 \
