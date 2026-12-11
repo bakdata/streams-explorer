@@ -29,7 +29,7 @@ dependencies = [
   "fastapi-utils>=0.2.1,<0.3",
   "fastapi>=0.103.1,<0.104",
   "uvicorn[standard]>=0.20.0,<0.21",
-  "pygraphviz>=1.10,<2",
+  "pygraphviz>=2.0.4,<3",
   "confluent-kafka==2.4.0",
   "cachetools>=4.2.2,<5",
   "kubernetes-asyncio>=32.0.0,<33",
