@@ -40,10 +40,9 @@ function anchor(finding, files) {
   if (hunk === undefined) return null;
   const comment = { path: finding.path, line: finding.line, side: "RIGHT", body: finding.body.trim() };
   const start = finding.start_line;
-  if (Number.isInteger(start) && start < finding.line && hunks.get(start) === hunk) {
-    Object.assign(comment, { start_line: start, start_side: "RIGHT" });
-  }
-  return comment;
+  if (start == null || start === finding.line) return comment;
+  if (!Number.isInteger(start) || start > finding.line || hunks.get(start) !== hunk) return null;
+  return Object.assign(comment, { start_line: start, start_side: "RIGHT" });
 }
 
 function formatBody(summary, bodyFindings, hasFindings) {
