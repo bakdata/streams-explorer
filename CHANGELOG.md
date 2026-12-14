@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.5.0](https://github.com/bakdata/streams-explorer/tree/2.5.0) - 2026-12-14
+### What's changed
+
+* ci: add PR review agent by @disrupted in [#320](https://github.com/bakdata/streams-explorer/pull/320)
+
+* ci: add CI success job for branch protection by @disrupted in [#319](https://github.com/bakdata/streams-explorer/pull/319)
+
+* ci: bump ci-templates and action pins by @disrupted in [#315](https://github.com/bakdata/streams-explorer/pull/315)
+
+* build: upgrade pygraphviz to 2.x by @disrupted in [#316](https://github.com/bakdata/streams-explorer/pull/316)
+
+* build: upgrade to Python 3.12 by @disrupted in [#317](https://github.com/bakdata/streams-explorer/pull/317)
+
+
+**Full Changelog**: https://github.com/bakdata/streams-explorer/compare/2.4.3...2.5.0
+
 ## [2.4.3](https://github.com/bakdata/streams-explorer/tree/2.4.3) - 2026-12-04
 ### What's changed
 
