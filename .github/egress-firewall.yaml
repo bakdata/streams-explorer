@@ -1,0 +1,7 @@
+mode: enforce
+allow:
+  - api.github.com
+  - release-assets.githubusercontent.com
+  - raw.githubusercontent.com
+  - api.openai.com
+  - tuf-repo-cdn.sigstore.dev
