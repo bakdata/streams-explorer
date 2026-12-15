@@ -1,0 +1,60 @@
+amends "hk:/Config.pkl"
+
+import "hk:/Builtins.pkl"
+
+steps {
+  ["uv-lock"] = (Builtins.uv_lock) {
+    // the builtin's templated dir resolves against the repo root in subprojects
+    dir = "."
+  }
+  ["ruff-check"] = (Builtins.ruff) {
+    // hk parses diagnostics from ruff's `full` format, not the `grouped` one set in pyproject.toml
+    env { ["RUFF_OUTPUT_FORMAT"] = "full" }
+  }
+  ["ruff-format"] = (Builtins.ruff_format) {
+    depends = "ruff-check"
+  }
+  ["ty"] = (Builtins.ty) {
+    check = new CommandSpec {
+      command = "ty check"
+      effect = "read"
+    }
+  }
+}
+
+// too slow for every commit, so pre-push and CI (`hk check`) verify the specification
+local openapiSteps = new Mapping<String, Step> {
+  ["openapi"] {
+    glob = List("**/*.py", "uv.lock")
+    check_diff = new CommandSpec {
+      command =
+        #"tmp=$(mktemp) && trap 'rm -f "$tmp"' EXIT && python create_openapi_docs.py "$tmp" && diff -u --label a/openapi.json --label b/openapi.json openapi.json "$tmp""#
+      effect = "read"
+    }
+    apply_check_diff = false
+    fix = new CommandSpec {
+      command = "python create_openapi_docs.py"
+      effect = "write"
+    }
+    stage = List("openapi.json")
+  }
+}
+
+hooks {
+  ["check"] {
+    steps = openapiSteps
+  }
+  ["fix"] {
+    steps = openapiSteps
+  }
+  // generation reads the working tree, so skip it when that can differ from the pushed commit
+  ["pre-push"] {
+    steps =
+      openapiSteps
+        .toMap()
+        .mapValues((_, step) -> (step) {
+          step_condition = "git.staged_files == [] and trim(exec('git rev-parse HEAD')) == to_ref"
+        })
+        .toMapping()
+  }
+}

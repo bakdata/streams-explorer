@@ -1,12 +1,9 @@
 import json
+import sys
 from pathlib import Path
-
-from fastapi import FastAPI
 
 from main import app
 
 if __name__ == "__main__":
-    print("Creating docs/openapi.json")
-    doc_dir = Path.cwd() / "docs"
-    doc_dir.mkdir(exist_ok=True)
-    (doc_dir / "openapi.json").write_text(json.dumps(FastAPI.openapi(app)))
+    output = Path(sys.argv[1] if len(sys.argv) > 1 else "openapi.json")
+    output.write_text(json.dumps(app.openapi(), indent=2) + "\n")

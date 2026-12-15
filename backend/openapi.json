@@ -1,0 +1,557 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Streams Explorer",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/update": {
+      "post": {
+        "summary": "Update",
+        "operationId": "update_api_update_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/graph": {
+      "get": {
+        "summary": "Get Positioned Graph",
+        "operationId": "get_positioned_graph_api_graph_get",
+        "parameters": [
+          {
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Pipeline Name"
+            },
+            "name": "pipeline_name",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Graph"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pipelines": {
+      "get": {
+        "summary": "Get Pipelines",
+        "operationId": "get_pipelines_api_pipelines_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pipelines"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/node/{node_id}": {
+      "get": {
+        "summary": "Get Node Info",
+        "operationId": "get_node_info_api_node__node_id__get",
+        "parameters": [
+          {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            },
+            "name": "node_id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeInformation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/node/{node_id}/schema": {
+      "get": {
+        "summary": "Get Node Schema Versions",
+        "operationId": "get_node_schema_versions_api_node__node_id__schema_get",
+        "parameters": [
+          {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            },
+            "name": "node_id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array",
+                  "title": "Response Get Node Schema Versions Api Node  Node Id  Schema Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/node/{node_id}/schema/{version}": {
+      "get": {
+        "summary": "Get Node Schema",
+        "operationId": "get_node_schema_api_node__node_id__schema__version__get",
+        "parameters": [
+          {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            },
+            "name": "node_id",
+            "in": "path"
+          },
+          {
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            },
+            "name": "version",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Get Node Schema Api Node  Node Id  Schema  Version  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/node/linking/{node_id}": {
+      "get": {
+        "summary": "Get Linking",
+        "operationId": "get_linking_api_node_linking__node_id__get",
+        "parameters": [
+          {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            },
+            "name": "node_id",
+            "in": "path"
+          },
+          {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Link Type"
+            },
+            "name": "link_type",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "title": "Response Get Linking Api Node Linking  Node Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metrics": {
+      "get": {
+        "summary": "Get Metrics",
+        "operationId": "get_metrics_api_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Metric"
+                  },
+                  "type": "array",
+                  "title": "Response Get Metrics Api Metrics Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Edge": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "target"
+        ],
+        "title": "Edge"
+      },
+      "Graph": {
+        "properties": {
+          "directed": {
+            "type": "boolean",
+            "title": "Directed"
+          },
+          "multigraph": {
+            "type": "boolean",
+            "title": "Multigraph"
+          },
+          "graph": {
+            "title": "Graph"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/Edge"
+            },
+            "type": "array",
+            "title": "Edges"
+          }
+        },
+        "type": "object",
+        "required": [
+          "directed",
+          "multigraph",
+          "nodes",
+          "edges"
+        ],
+        "title": "Graph"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Metric": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "messages_in": {
+            "type": "number",
+            "title": "Messages In"
+          },
+          "messages_out": {
+            "type": "number",
+            "title": "Messages Out"
+          },
+          "consumer_lag": {
+            "type": "integer",
+            "title": "Consumer Lag"
+          },
+          "consumer_read_rate": {
+            "type": "number",
+            "title": "Consumer Read Rate"
+          },
+          "topic_size": {
+            "type": "integer",
+            "title": "Topic Size"
+          },
+          "replicas": {
+            "type": "integer",
+            "title": "Replicas"
+          },
+          "replicas_available": {
+            "type": "integer",
+            "title": "Replicas Available"
+          },
+          "connector_tasks": {
+            "type": "integer",
+            "title": "Connector Tasks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id"
+        ],
+        "title": "Metric"
+      },
+      "Node": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "node_type": {
+            "type": "string",
+            "title": "Node Type"
+          },
+          "x": {
+            "type": "integer",
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "title": "Y"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "node_type"
+        ],
+        "title": "Node"
+      },
+      "NodeInfoListItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object"
+              }
+            ],
+            "title": "Value"
+          },
+          "type": {
+            "$ref": "#/components/schemas/NodeInfoType"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "value",
+          "type"
+        ],
+        "title": "NodeInfoListItem"
+      },
+      "NodeInfoType": {
+        "type": "string",
+        "enum": [
+          "json",
+          "basic",
+          "link"
+        ],
+        "title": "NodeInfoType",
+        "description": "An enumeration."
+      },
+      "NodeInformation": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "node_type": {
+            "$ref": "#/components/schemas/NodeTypesEnum"
+          },
+          "info": {
+            "items": {
+              "$ref": "#/components/schemas/NodeInfoListItem"
+            },
+            "type": "array",
+            "title": "Info"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id",
+          "node_type",
+          "info"
+        ],
+        "title": "NodeInformation"
+      },
+      "NodeTypesEnum": {
+        "type": "string",
+        "enum": [
+          "streaming-app",
+          "connector",
+          "topic",
+          "error-topic",
+          "sink/source"
+        ],
+        "title": "NodeTypesEnum",
+        "description": "An enumeration."
+      },
+      "Pipelines": {
+        "properties": {
+          "pipelines": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pipelines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pipelines"
+        ],
+        "title": "Pipelines"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

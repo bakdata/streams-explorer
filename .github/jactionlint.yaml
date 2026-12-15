@@ -1,0 +1,4 @@
+profile: correctness
+baseline: auto
+self-hosted-runner:
+  labels: [ubuntu-24.04-firewall]

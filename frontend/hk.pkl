@@ -1,0 +1,9 @@
+amends "hk:/Config.pkl"
+
+import "hk:/Builtins.pkl"
+
+steps {
+  ["eslint"] = (Builtins.eslint) {
+    exclude = List("lib/api/**")
+  }
+}
