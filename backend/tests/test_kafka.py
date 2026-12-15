@@ -61,7 +61,7 @@ class TestKafka:
         def mock_get_topic(topic: str) -> MockTopicMetadata | None:
             if topic == test_topic:
                 meta = PartitionMetadata()
-                partitions = {i: meta for i in range(10)}
+                partitions = dict.fromkeys(range(10), meta)
                 return MockTopicMetadata(test_topic, partitions)
 
         monkeypatch.setattr(kafka, "_KafkaAdminClient__get_topic", mock_get_topic)

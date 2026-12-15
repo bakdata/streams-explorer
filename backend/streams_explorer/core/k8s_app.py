@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TypeAlias
+from collections.abc import Collection
 
 from kubernetes_asyncio.client import (
     V1Container,
@@ -21,7 +21,7 @@ from streams_explorer.models.k8s import K8sConfig, K8sReason
 
 ATTR_PIPELINE = "pipeline"
 
-K8sObject: TypeAlias = V1Deployment | V1StatefulSet | V1Job | V1CronJob
+type K8sObject = V1Deployment | V1StatefulSet | V1Job | V1CronJob
 
 config_parser: type[K8sConfigParser] = load_config_parser()
 
@@ -106,9 +106,7 @@ class K8sApp:
         self.config = config_parser(self).parse()
 
     def is_streams_app(self) -> bool:
-        if not self.input_topics and not self.output_topic:
-            return False
-        return True
+        return bool(self.input_topics or self.output_topic)
 
     def to_dict(self) -> dict:
         return self.k8s_object.to_dict()
@@ -172,7 +170,7 @@ class K8sApp:
 
     @staticmethod
     def get_app_container(
-        spec: V1PodSpec | None, ignore_containers: set[str] = set()
+        spec: V1PodSpec | None, ignore_containers: Collection[str] = ()
     ) -> V1Container | None:
         if spec and spec.containers:
             for container in spec.containers:

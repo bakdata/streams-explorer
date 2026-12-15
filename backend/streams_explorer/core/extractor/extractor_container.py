@@ -61,23 +61,24 @@ class ExtractorContainer:
         self, info: dict, connector_name: str
     ) -> KafkaConnector | None:
         for extractor in self.extractors:
-            if isinstance(extractor, ConnectorExtractor):
-                if connector := extractor.on_connector_info_parsing(
-                    info, connector_name
-                ):
-                    return connector
+            if isinstance(extractor, ConnectorExtractor) and (
+                connector := extractor.on_connector_info_parsing(info, connector_name)
+            ):
+                return connector
 
     def on_job(self, job: V1Job) -> K8sAppJob | None:
         for extractor in self.extractors:
-            if isinstance(extractor, ProducerAppExtractor):
-                if app := extractor.on_job_parsing(job):
-                    return app
+            if isinstance(extractor, ProducerAppExtractor) and (
+                app := extractor.on_job_parsing(job)
+            ):
+                return app
 
     def on_cron_job(self, cron_job: V1CronJob) -> K8sAppCronJob | None:
         for extractor in self.extractors:
-            if isinstance(extractor, ProducerAppExtractor):
-                if app := extractor.on_cron_job_parsing(cron_job):
-                    return app
+            if isinstance(extractor, ProducerAppExtractor) and (
+                app := extractor.on_cron_job_parsing(cron_job)
+            ):
+                return app
 
     def get_sources_sinks(self) -> SourcesSinks:
         sources: list[Source] = []

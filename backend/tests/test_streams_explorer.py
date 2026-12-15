@@ -88,7 +88,7 @@ class TestStreamsExplorer:
         return FakeLinker()
 
     @pytest_asyncio.fixture
-    async def streams_explorer(  # noqa: C901
+    async def streams_explorer(
         self,
         monkeypatch: MonkeyPatch,
         deployments: list[K8sObject],
@@ -154,7 +154,7 @@ class TestStreamsExplorer:
 
         def get_topic_partitions(_, topic) -> dict | None:
             if topic == "input-topic1":
-                return {i: _ for i in range(5)}
+                return dict.fromkeys(range(5), _)
 
         def get_all_topic_names(_) -> set[str]:
             return set()

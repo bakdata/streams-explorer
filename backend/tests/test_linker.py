@@ -46,8 +46,7 @@ def test_load_plugin_linker():
     settings.plugins.path = Path.cwd() / "plugins"
     fake_linker_path = settings.plugins.path / "fake_linker.py"
     try:
-        with open(fake_linker_path, "w") as f:
-            f.write(fake_linker)
+        fake_linker_path.write_text(fake_linker)
 
         linking_service = load_linker()()
 

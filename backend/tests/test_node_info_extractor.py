@@ -55,7 +55,7 @@ class TestNodeInfoExtractor:
                     "test": "testValue",
                     "foo": {"bar": {"testDict": "test"}, "test": ["test", "test"]},
                 },
-                topics="topic1"
+                topics="topic1",
             ),
         )
 

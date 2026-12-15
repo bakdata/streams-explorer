@@ -28,8 +28,7 @@ class TestK8sConfigParser:
     def test_load_custom(self):
         path = settings.plugins.path / "config_parser.py"
         try:
-            with open(path, "w") as f:
-                f.write(config_parser_file)
+            path.write_text(config_parser_file)
 
             config_parser = load_config_parser()
             assert config_parser is StreamsBootstrapArgsParser

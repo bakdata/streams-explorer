@@ -19,8 +19,7 @@ class K8sConfigParser(Plugin):
         self.k8s_app = k8s_app
 
     @abstractmethod
-    def parse(self) -> K8sConfig:
-        ...
+    def parse(self) -> K8sConfig: ...
 
     @staticmethod
     def namespace(name: str, namespace: str | None = None) -> str:

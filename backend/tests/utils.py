@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import StrEnum
 from typing import Literal
 
 from kubernetes_asyncio.client import (
@@ -22,7 +22,7 @@ from kubernetes_asyncio.client import (
 from streams_explorer.core.k8s_app import ATTR_PIPELINE
 
 
-class ConfigType(str, Enum):
+class ConfigType(StrEnum):
     ENV = "env"
     ARGS = "args"
 
@@ -39,7 +39,7 @@ def get_streaming_app_deployment(
     multiple_inputs: str | None = None,
     multiple_outputs: str | None = None,
     labeled_input_patterns: str | None = None,
-    extra: dict[str, str] = {},
+    extra: dict[str, str] | None = None,
     env_prefix: str = "APP_",
     namespace: str = "test-namespace",
     pipeline: str | None = None,
@@ -76,7 +76,7 @@ def get_streaming_app_stateful_set(
     multiple_inputs: str | None = None,
     multiple_outputs: str | None = None,
     labeled_input_patterns: str | None = None,
-    extra: dict[str, str] = {},
+    extra: dict[str, str] | None = None,
     env_prefix: str = "APP_",
     namespace: str = "test-namespace",
     pipeline: str | None = None,
@@ -165,7 +165,7 @@ def get_env(
     multiple_inputs: str | None = None,
     multiple_outputs: str | None = None,
     labeled_input_patterns: str | None = None,
-    extra: dict[str, str] = {},
+    extra: dict[str, str] | None = None,
     env_prefix: str,
     streams_bootstrap_version: StreamsBootstrapVersion,
 ) -> list[V1EnvVar]:
@@ -218,7 +218,7 @@ def get_args(
     multiple_inputs: str | None,
     multiple_outputs: str | None,
     labeled_input_patterns: str | None,
-    extra: dict[str, str],
+    extra: dict[str, str] | None,
     streams_bootstrap_version: StreamsBootstrapVersion,
 ) -> list[str]:
     args = []
@@ -249,7 +249,7 @@ def get_template(
     multiple_inputs: str | None,
     multiple_outputs: str | None,
     labeled_input_patterns: str | None,
-    extra: dict[str, str],
+    extra: dict[str, str] | None,
     env_prefix: str,
     consumer_group: str | None,
     config_type: ConfigType,

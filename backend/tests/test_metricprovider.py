@@ -40,8 +40,7 @@ class TestMetricProvider:
         settings.plugins.path = Path.cwd() / "plugins"
         fake_metric_provider_path = settings.plugins.path / "fake_metric_provider.py"
         try:
-            with open(fake_metric_provider_path, "w") as f:
-                f.write(self.fake_metric_provider)
+            fake_metric_provider_path.write_text(self.fake_metric_provider)
 
             metric_provider = load_metric_provider()(nodes)
 

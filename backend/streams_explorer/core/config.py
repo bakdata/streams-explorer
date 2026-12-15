@@ -1,4 +1,4 @@
-from typing import Any, TypeAlias
+from typing import Any
 
 from dynaconf import Dynaconf, Validator
 
@@ -61,7 +61,7 @@ settings: Any = Dynaconf(
     ],
 )
 
-InfoList: TypeAlias = list[dict[str, str]]
+type InfoList = list[dict[str, str]]
 
 
 def sort_displayed_information(lst: InfoList) -> InfoList:

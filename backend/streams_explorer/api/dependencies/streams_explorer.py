@@ -26,7 +26,9 @@ def get_application(
 
 
 # Pydantic doesn't support correct type annotations (Request | None & WebSocket | None)
-def get_streams_explorer(*, request: Request = None, websocket: WebSocket = None) -> StreamsExplorer:  # type: ignore
+def get_streams_explorer(
+    *, request: Request = None, websocket: WebSocket = None
+) -> StreamsExplorer:  # type: ignore
     app = get_application(request=request, websocket=websocket)
     return get_streams_explorer_from_state(app)
 

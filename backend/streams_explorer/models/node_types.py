@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class NodeTypesEnum(str, Enum):
+class NodeTypesEnum(StrEnum):
     STREAMING_APP = "streaming-app"
     CONNECTOR = "connector"
     TOPIC = "topic"

@@ -1,5 +1,4 @@
-from enum import Enum
-from typing import Union
+from enum import StrEnum
 
 import pydantic
 from loguru import logger
@@ -13,7 +12,7 @@ from streams_explorer.core.extractor.default.transformer import (
 )
 
 
-class KafkaConnectorTypesEnum(str, Enum):
+class KafkaConnectorTypesEnum(StrEnum):
     SINK = "sink"
     SOURCE = "source"
 
@@ -44,11 +43,11 @@ class KafkaConnector(BaseModel):
     )  # Deprecated please override get_topics for your kafka connector.
 
     # Do not change order here. The fallback GenericTransformerConfig should always be the last element
-    _transformers = Union[
-        RegexRouterTransformerConfig,
-        TimestampRouterTransformerConfig,
-        GenericTransformerConfig,
-    ]
+    _transformers = (
+        RegexRouterTransformerConfig
+        | TimestampRouterTransformerConfig
+        | GenericTransformerConfig
+    )
 
     def get_topics(self) -> list[str]:
         """

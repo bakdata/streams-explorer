@@ -1,7 +1,7 @@
 import asyncio
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import Callable
 
 import httpx
 from loguru import logger
