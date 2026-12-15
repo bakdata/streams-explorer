@@ -155,11 +155,11 @@ class TestTransformerKafkaConnect:
 
     def test_custom_transformer(self):
         class CustomRouterTransformer(RouterTransformerConfig):
-            _type: Literal["org.fake.kafka.CustomRouterTransformer"] = Field(
+            _type: Literal["org.fake.kafka.CustomRouterTransformer"] = Field(  # ty: ignore[incompatible-mutable-override]
                 ..., alias="type"
             )
 
-            def transform_topic(self, _topic: str) -> str:
+            def transform_topic(self, topic: str) -> str:
                 return "example-topic"
 
         class CustomKafkaConnectorTransformer(KafkaConnector):

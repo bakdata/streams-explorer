@@ -17,7 +17,7 @@ class RouterTransformerConfig(BaseModel, ABC):
 
 
 class RegexRouterTransformerConfig(RouterTransformerConfig):
-    _type: Literal["org.apache.kafka.connect.transforms.RegexRouter"] = Field(
+    _type: Literal["org.apache.kafka.connect.transforms.RegexRouter"] = Field(  # ty: ignore[incompatible-mutable-override]
         ..., alias="type"
     )
     regex: str | None = None
@@ -41,7 +41,7 @@ class RegexRouterTransformerConfig(RouterTransformerConfig):
 
 
 class TimestampRouterTransformerConfig(RouterTransformerConfig):
-    _type: Literal["org.apache.kafka.connect.transforms.TimestampRouter"] = Field(
+    _type: Literal["org.apache.kafka.connect.transforms.TimestampRouter"] = Field(  # ty: ignore[incompatible-mutable-override]
         ..., alias="type"
     )
     topic_format: str = Field(..., alias="topic.format")

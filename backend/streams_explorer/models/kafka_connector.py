@@ -91,7 +91,7 @@ class KafkaConnector(BaseModel):
         try:
             transformer: RouterTransformerConfig = pydantic.parse_obj_as(
                 # HACK: https://github.com/samuelcolvin/pydantic/issues/1847
-                self._transformers,  # type: ignore[arg-type]
+                self._transformers,  # ty: ignore[invalid-argument-type]
                 transformer_config,
             )
             return transformer.get_routes()

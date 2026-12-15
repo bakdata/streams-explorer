@@ -1,6 +1,6 @@
 import asyncio
 from collections.abc import Callable
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from enum import Enum
 
 import httpx
@@ -92,7 +92,7 @@ class MetricProvider(Plugin):
         self._nodes: list[GraphNode] = sort_topics_first(nodes)
         self._metrics: list[Metric] = []
         self._data: dict[str, dict] = {}
-        self._last_refresh: datetime = datetime.min
+        self._last_refresh: datetime = datetime.min.replace(tzinfo=UTC)
         self._cache_ttl: timedelta = timedelta(0)
 
     async def refresh_data(self) -> None:
@@ -127,7 +127,7 @@ class MetricProvider(Plugin):
         ]
 
     async def get(self) -> list[Metric]:
-        now = datetime.utcnow()
+        now = datetime.now(UTC)
         cache_age = now - self._last_refresh
         if cache_age > self._cache_ttl:
             self._last_refresh = now
@@ -192,10 +192,8 @@ class PrometheusMetricProvider(MetricProvider):
         """Clean up client resources on exit."""
         # from aioredis: https://github.com/aio-libs/aioredis-py/blob/ff5a8fe068ebda837d14c3b3777a6182e610854a/aioredis/client.py#L1012
         try:
-            loop = asyncio.get_event_loop_policy().get_event_loop()
-            if loop.is_running():
-                loop.create_task(self.close())
-            else:
-                loop.run_until_complete(self.close())
+            asyncio.get_running_loop().create_task(self.close())
+        except RuntimeError:
+            asyncio.run(self.close())
         except Exception:
             pass
