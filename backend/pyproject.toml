@@ -26,7 +26,6 @@ dependencies = [
   "dynaconf>=3.1.7,<4",
   "httpx>=0.23.1,<0.24",
   "pydantic>=1.9.1,<2",
-  "fastapi-utils>=0.2.1,<0.3",
   "fastapi>=0.103.1,<0.104",
   "uvicorn[standard]>=0.20.0,<0.21",
   "pygraphviz>=2.0.4,<3",
