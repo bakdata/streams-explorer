@@ -23,7 +23,6 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version-file: .tool-versions
-          python-version: "3.12"
 
       - name: Check uv.lock
         run: uv lock --check
@@ -31,14 +30,11 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
-      - name: Lint (flake8)
-        run: uv run --frozen pre-commit run flake8 --all-files --show-diff-on-failure
+      - name: Lint (ruff)
+        run: uv run --frozen ruff check --output-format=github
 
-      - name: Order of imports (isort)
-        run: uv run --frozen pre-commit run isort --all-files --show-diff-on-failure
-
-      - name: Formatting (black)
-        run: uv run --frozen pre-commit run black --all-files --show-diff-on-failure
+      - name: Formatting (ruff)
+        run: uv run --frozen ruff format --check
 
       - name: Typing (mypy)
         run: uv run --frozen pre-commit run mypy --all-files

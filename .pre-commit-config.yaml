@@ -14,21 +14,20 @@ repos:
         entry: bash -c 'cd frontend && npx dprint fmt'
         language: system
         pass_filenames: false
-  - repo: https://github.com/pycqa/isort
-    rev: 5.12.0
+  - repo: local
     hooks:
-      - id: isort
-        args: ["--settings", "backend/setup.cfg"]
-  - repo: https://github.com/psf/black
-    rev: 22.6.0
-    hooks:
-      - id: black
-        language_version: python3
-  - repo: https://github.com/pycqa/flake8
-    rev: 7.5.0
-    hooks:
-      - id: flake8
-        args: ["--config", "backend/setup.cfg"]
+      - id: ruff-check
+        name: ruff check
+        entry: uv --directory backend run --frozen ruff check --fix
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: ruff-format
+        name: ruff format
+        entry: uv --directory backend run --frozen ruff format
+        language: system
+        types: [python]
+        pass_filenames: false
   - repo: local
     hooks:
       - id: mypy
@@ -45,9 +44,3 @@ repos:
         entry: hooks/hook_generate-fetchers.sh
         language: script
         pass_filenames: false
-  - repo: https://github.com/cdce8p/python-typing-update
-    rev: v0.4.2
-    hooks:
-      - id: python-typing-update
-        stages: [manual]
-        args: ["--py310-plus"]
