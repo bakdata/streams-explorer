@@ -10,7 +10,7 @@ import type { Node } from './node';
 export interface Graph {
   directed: boolean;
   multigraph: boolean;
-  graph?: unknown;
+  graph: unknown;
   nodes: Node[];
   edges: Edge[];
 }

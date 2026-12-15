@@ -1,7 +1,6 @@
 from typing import Literal
 
 import pytest
-from pydantic import Field
 
 from streams_explorer.core.extractor.default.transformer import RouterTransformerConfig
 from streams_explorer.models.kafka_connector import (
@@ -155,9 +154,7 @@ class TestTransformerKafkaConnect:
 
     def test_custom_transformer(self):
         class CustomRouterTransformer(RouterTransformerConfig):
-            _type: Literal["org.fake.kafka.CustomRouterTransformer"] = Field(  # ty: ignore[incompatible-mutable-override]
-                ..., alias="type"
-            )
+            type: Literal["org.fake.kafka.CustomRouterTransformer"]
 
             def transform_topic(self, topic: str) -> str:
                 return "example-topic"

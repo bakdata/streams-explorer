@@ -27,13 +27,20 @@
         "operationId": "get_positioned_graph_api_graph_get",
         "parameters": [
           {
+            "name": "pipeline_name",
+            "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "Pipeline Name"
-            },
-            "name": "pipeline_name",
-            "in": "query"
+            }
           }
         ],
         "responses": {
@@ -84,13 +91,13 @@
         "operationId": "get_node_info_api_node__node_id__get",
         "parameters": [
           {
+            "name": "node_id",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "title": "Node Id"
-            },
-            "name": "node_id",
-            "in": "path"
+            }
           }
         ],
         "responses": {
@@ -123,13 +130,13 @@
         "operationId": "get_node_schema_versions_api_node__node_id__schema_get",
         "parameters": [
           {
+            "name": "node_id",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "title": "Node Id"
-            },
-            "name": "node_id",
-            "in": "path"
+            }
           }
         ],
         "responses": {
@@ -138,10 +145,10 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "type": "integer"
                   },
-                  "type": "array",
                   "title": "Response Get Node Schema Versions Api Node  Node Id  Schema Get"
                 }
               }
@@ -166,22 +173,22 @@
         "operationId": "get_node_schema_api_node__node_id__schema__version__get",
         "parameters": [
           {
+            "name": "node_id",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "title": "Node Id"
-            },
-            "name": "node_id",
-            "in": "path"
+            }
           },
           {
+            "name": "version",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
               "title": "Version"
-            },
-            "name": "version",
-            "in": "path"
+            }
           }
         ],
         "responses": {
@@ -191,6 +198,7 @@
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "additionalProperties": true,
                   "title": "Response Get Node Schema Api Node  Node Id  Schema  Version  Get"
                 }
               }
@@ -215,22 +223,22 @@
         "operationId": "get_linking_api_node_linking__node_id__get",
         "parameters": [
           {
+            "name": "node_id",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "title": "Node Id"
-            },
-            "name": "node_id",
-            "in": "path"
+            }
           },
           {
+            "name": "link_type",
+            "in": "query",
             "required": true,
             "schema": {
               "type": "string",
               "title": "Link Type"
-            },
-            "name": "link_type",
-            "in": "query"
+            }
           }
         ],
         "responses": {
@@ -333,6 +341,7 @@
         "required": [
           "directed",
           "multigraph",
+          "graph",
           "nodes",
           "edges"
         ],
@@ -358,35 +367,91 @@
             "title": "Node Id"
           },
           "messages_in": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Messages In"
           },
           "messages_out": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Messages Out"
           },
           "consumer_lag": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Consumer Lag"
           },
           "consumer_read_rate": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Consumer Read Rate"
           },
           "topic_size": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Topic Size"
           },
           "replicas": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Replicas"
           },
           "replicas_available": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Replicas Available"
           },
           "connector_tasks": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Connector Tasks"
           }
         },
@@ -411,11 +476,25 @@
             "title": "Node Type"
           },
           "x": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "X"
           },
           "y": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Y"
           }
         },
@@ -439,6 +518,7 @@
                 "type": "string"
               },
               {
+                "additionalProperties": true,
                 "type": "object"
               }
             ],
@@ -463,8 +543,7 @@
           "basic",
           "link"
         ],
-        "title": "NodeInfoType",
-        "description": "An enumeration."
+        "title": "NodeInfoType"
       },
       "NodeInformation": {
         "properties": {
@@ -500,8 +579,7 @@
           "error-topic",
           "sink/source"
         ],
-        "title": "NodeTypesEnum",
-        "description": "An enumeration."
+        "title": "NodeTypesEnum"
       },
       "Pipelines": {
         "properties": {
@@ -542,6 +620,13 @@
           "type": {
             "type": "string",
             "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
           }
         },
         "type": "object",

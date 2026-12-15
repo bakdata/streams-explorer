@@ -21,10 +21,10 @@ class ClientManager:
         self._clients.remove(websocket)
 
     async def send(self, websocket: WebSocket, obj: BaseModel) -> None:
-        await websocket.send_json(obj.dict())
+        await websocket.send_json(obj.model_dump(mode="json"))
 
     async def broadcast(self, obj: BaseModel) -> None:
-        data = obj.dict()
+        data = obj.model_dump(mode="json")
         for client in self._clients:
             await client.send_json(data)
 
