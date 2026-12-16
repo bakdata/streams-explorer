@@ -1,0 +1,5 @@
+[settings]
+python.uv_venv_auto = "create|source"
+
+[deps.uv]
+auto = true

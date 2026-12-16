@@ -7,37 +7,48 @@ on:
   pull_request:
 
 jobs:
-  backend:
-    name: Backend
+  lint:
+    name: Lint
     runs-on: ubuntu-26.04
-    env:
-      working-directory: ./backend
-    defaults:
-      run:
-        working-directory: ${{ env.working-directory }}
-
     steps:
       - uses: actions/checkout@v7
 
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version-file: .tool-versions
+          version-file: backend/.tool-versions
 
-      - name: Check uv.lock
-        run: uv lock --check
-
-      - name: Install dependencies
+      - name: Install backend dependencies
         run: uv sync --frozen
+        working-directory: backend
 
-      - name: Lint (ruff)
-        run: uv run --frozen ruff check --output-format=github
+      - name: Install tools
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        env:
+          MISE_NO_HOOKS: "1"
+        with:
+          version: ${{ vars.MISE_VERSION }}
+          install_args: "hk dprint jactionlint pkl shellcheck"
 
-      - name: Formatting (ruff)
-        run: uv run --frozen ruff format --check
+      - name: Install frontend dependencies
+        run: mise -C frontend install && mise -C frontend x --no-deps -- npm ci
 
-      - name: Typing (ty)
-        run: uv run --frozen ty check --output-format=github
+      - name: hk check
+        run: hk check --all --no-fail-fast --github-annotations
+
+  backend:
+    name: Backend
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: backend/.tool-versions
 
       - name: Test
         run: uv run --frozen pytest tests --cov=streams_explorer --cov-report term-missing
@@ -45,46 +56,27 @@ jobs:
   frontend:
     name: Frontend
     runs-on: ubuntu-26.04
-    env:
-      working-directory: ./frontend
-    strategy:
-      fail-fast: false
-      matrix:
-        node-version: ["24"]
     defaults:
       run:
-        working-directory: ${{ env.working-directory }}
-
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version-file: frontend/.tool-versions
           cache: npm
-          cache-dependency-path: ${{ env.working-directory }}/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint
-        run: npm run lint
-
-      - name: Install pre-commit
-        run: pipx install pre-commit
-
-      - name: Formatting (dprint)
-        run: pre-commit run dprint --all-files
-
-      - name: Fetchers
-        run: pre-commit run generate-fetchers --all-files
-
-      - name: Run Tests
+      - name: Test
         run: npm run test:ci
 
   docker:
     name: Docker
-    needs: [backend, frontend]
+    needs: [lint, backend, frontend]
     runs-on: ubuntu-26.04
     env:
       image: bakdata/streams-explorer
@@ -137,7 +129,7 @@ jobs:
   # composite job as required status check for branch protection
   ci-success:
     name: CI success
-    needs: [backend, frontend, docker]
+    needs: [lint, backend, frontend, docker]
     if: ${{ always() }}
     runs-on: ubuntu-26.04
     steps:

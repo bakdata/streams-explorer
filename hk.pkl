@@ -1,0 +1,92 @@
+amends "hk:/Config.pkl"
+
+import "hk:/Builtins.pkl"
+
+subprojects = List("backend", "frontend")
+
+// makes the skipped pre-push generation visible
+display_skip_reasons = List("profile-not-enabled", "condition-false")
+
+steps {
+  ["dprint"] = (Builtins.dprint) {
+    exclude = List("backend/openapi.json")
+    glob =
+      List(
+        "*.json",
+        "*.jsonc",
+        "*.yaml",
+        "*.yml",
+        "*.md",
+        "*.toml",
+        "*.css",
+        "*.ts",
+        "*.tsx",
+        "*.js",
+        "*.jsx",
+      )
+  }
+  ["jactionlint"] = Builtins.jactionlint
+  ["pkl-format"] = Builtins.pkl_format
+  ["hk-validate"] = (Builtins.hk_validate) {
+    glob = List("hk.pkl", "*/hk.pkl")
+  }
+}
+
+// runs with the backend's OpenAPI step, which is too slow for every commit
+local apiSteps = new Mapping<String, Step> {
+  ["api-client"] {
+    glob = List("backend/openapi.json", "frontend/orval.config.ts", "frontend/package-lock.json")
+    depends = "backend:openapi"
+    // orval can't write its schemas elsewhere, so the check regenerates in place
+    check = new CommandSpec {
+      command =
+        #"mise -C frontend x --no-deps -- orval --config orval.config.ts && git diff --exit-code -- frontend/lib/api && test -z "$(git ls-files --others --exclude-standard -- frontend/lib/api)""#
+      effect = "write"
+    }
+    fix = new CommandSpec {
+      command = "mise -C frontend x --no-deps -- orval --config orval.config.ts"
+      effect = "write"
+    }
+    stage = List("frontend/lib/api/**")
+  }
+}
+
+hooks {
+  ["check"] {
+    steps = apiSteps
+  }
+  ["fix"] {
+    fix = true
+    steps = apiSteps
+  }
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+  }
+  // generation reads the working tree, so skip it when that can differ from the pushed commit
+  ["pre-push"] {
+    stash = "git"
+    steps =
+      apiSteps
+        .toMap()
+        .mapValues((_, step) -> (step) {
+          step_condition = "git.staged_files == [] and trim(exec('git rev-parse HEAD')) == to_ref"
+        })
+        .toMapping()
+  }
+  ["post-checkout"] {
+    steps {
+      ["deps"] {
+        step_condition = "is_branch_checkout"
+        check = "mise deps --monorepo"
+      }
+    }
+  }
+  ["post-merge"] {
+    steps {
+      ["deps"] {
+        check = "mise deps --monorepo"
+      }
+    }
+  }
+}

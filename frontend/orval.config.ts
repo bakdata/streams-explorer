@@ -2,7 +2,7 @@ import { defineConfig } from "orval";
 
 export default defineConfig({
   streamsExplorer: {
-    input: "../backend/docs/openapi.json",
+    input: "../backend/openapi.json",
     output: {
       mode: "single",
       target: "./lib/api/fetchers.ts",

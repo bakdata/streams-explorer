@@ -2,7 +2,6 @@
 .secrets.*
 
 backend/static/
-backend/docs/
 
 # Generic
 .DS_Store

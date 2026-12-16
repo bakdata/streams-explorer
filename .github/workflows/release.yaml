@@ -19,6 +19,7 @@ jobs:
     uses: bakdata/ci-templates/.github/workflows/python-uv-release.yaml@3.1.0
     with:
       release-type: ${{ inputs.release-type }}
+      version-file: backend/.tool-versions
     secrets:
       github-username: ${{ secrets.GH_USERNAME }}
       github-email: ${{ secrets.GH_EMAIL }}
