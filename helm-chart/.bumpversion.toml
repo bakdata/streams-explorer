@@ -1,0 +1,8 @@
+[tool.bumpversion]
+current_version = "0.3.1"
+
+[[tool.bumpversion.files]]
+filename = "Chart.yaml"
+regex = true
+search = '''(?P<prefix>^version:\s*){current_version}$'''
+replace = '''\g<prefix>{new_version}'''
