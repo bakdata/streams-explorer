@@ -30,7 +30,7 @@ class DefaultLinker(LinkingService):
 
         if settings.akhq.enable:
             self.add_message_provider("akhq")
-            if settings.akhq.get("connect"):
+            if settings.akhq.connect:
                 self.add_connector_info_item(
                     NodeInfoListItem(
                         name="Connector Tasks",
@@ -57,7 +57,7 @@ class DefaultLinker(LinkingService):
                 case "akhq":
                     return f"{settings.akhq.url}/ui/{settings.akhq.cluster}/group/{consumer_group}"
                 case "akhq-connect":
-                    return f"{settings.akhq.url}/ui/{settings.akhq.cluster}/connect/{settings.akhq.get('connect')}/definition/{connector_name}/tasks"
+                    return f"{settings.akhq.url}/ui/{settings.akhq.cluster}/connect/{settings.akhq.connect}/definition/{connector_name}/tasks"
                 case "redpanda_console":
                     return f"{settings.redpanda_console.url}/groups/{consumer_group}"
 
