@@ -5,13 +5,14 @@ from collections.abc import Callable
 from functools import wraps
 from typing import get_type_hints
 
-import httpx
+import httpx2
 from loguru import logger
 
 from streams_explorer.core.config import settings
 from streams_explorer.core.services.dataflow_graph import NodeNotFound
 
 url: str | None = settings.schemaregistry.url
+client = httpx2.Client()
 
 
 def default_return[**P, T](func: Callable[P, T]) -> Callable[P, T]:
@@ -34,7 +35,7 @@ class SchemaRegistry:
     @default_return
     def get_versions(topic: str) -> list[int]:
         logger.info(f"Fetch schema versions for topic {topic}")
-        response = httpx.get(f"{url}/subjects/{topic}-value/versions/")
+        response = client.get(f"{url}/subjects/{topic}-value/versions/")
         if response.status_code == 200:
             data = response.json()
             return data
@@ -46,7 +47,7 @@ class SchemaRegistry:
     def get_schema(topic: str, version: int = 1) -> dict:
         try:
             logger.info(f"Fetch schema version {version} for {topic}")
-            response = httpx.get(f"{url}/subjects/{topic}-value/versions/{version}")
+            response = client.get(f"{url}/subjects/{topic}-value/versions/{version}")
             return json.loads(response.json().get("schema"))
         except Exception as e:
             raise NodeNotFound() from e

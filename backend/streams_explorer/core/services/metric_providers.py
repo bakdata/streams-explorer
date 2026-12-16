@@ -3,7 +3,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from enum import Enum
 
-import httpx
+import httpx2
 from loguru import logger
 
 from streams_explorer.core.config import settings
@@ -144,7 +144,7 @@ class PrometheusException(Exception):
 class PrometheusMetricProvider(MetricProvider):
     def __init__(self, nodes: list[GraphNode]) -> None:
         super().__init__(nodes)
-        self._client = httpx.AsyncClient(
+        self._client = httpx2.AsyncClient(
             base_url=f"{settings.prometheus.url}/api/v1",
         )
         # min refresh interval (set by the frontend) is 10s, intermediate requests should be cached
@@ -165,11 +165,11 @@ class PrometheusMetricProvider(MetricProvider):
             return data["data"]["result"]
         except KeyError:
             pass
-        except httpx.ReadTimeout:
+        except httpx2.ReadTimeout:
             logger.warning("Prometheus query '{}' timed out", query)
-        except httpx.ConnectError:
+        except httpx2.ConnectError:
             logger.error("Prometheus connection failed")
-        except httpx.HTTPError as e:
+        except httpx2.HTTPError as e:
             raise PrometheusException from e
 
         raise PrometheusException
