@@ -1,5 +1,11 @@
+import asyncio
+import sys
+from collections.abc import AsyncGenerator, Awaitable, Callable
+from contextlib import asynccontextmanager
+
 import uvicorn
-from fastapi_utils.tasks import repeat_every
+from fastapi import FastAPI
+from loguru import logger
 
 from streams_explorer.api.dependencies.streams_explorer import (
     get_streams_explorer_from_state,
@@ -8,30 +14,48 @@ from streams_explorer.application import get_application
 from streams_explorer.core.config import settings
 from streams_explorer.default import setup_default
 
-app = get_application()
+# tracebacks would otherwise print local variables, such as connector credentials
+logger.configure(handlers=[{"sink": sys.stderr, "diagnose": False}])
 
-app.add_event_handler("startup", setup_default(app))
+
+async def repeat_every(seconds: float, func: Callable[[], Awaitable[None]]) -> None:
+    while True:
+        try:
+            await func()
+        except Exception:
+            logger.exception("Periodic update failed")
+        await asyncio.sleep(seconds)
 
 
-@app.on_event("startup")
-async def watch() -> None:
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+    await setup_default(app)()
     streams_explorer = get_streams_explorer_from_state(app)
     await streams_explorer.watch()
 
-
-@app.on_event("startup")
-@repeat_every(seconds=settings.graph.update_interval)
-async def update_graph() -> None:
-    streams_explorer = get_streams_explorer_from_state(app)
-    await streams_explorer.update_graph()
-
-
-@app.on_event("startup")
-@repeat_every(seconds=settings.kafkaconnect.update_interval)
-async def update_connectors() -> None:
-    if settings.kafkaconnect.url:
-        streams_explorer = get_streams_explorer_from_state(app)
+    async def update_connectors() -> None:
         streams_explorer.update_connectors()
+
+    tasks = [
+        asyncio.create_task(
+            repeat_every(settings.graph.update_interval, streams_explorer.update_graph)
+        )
+    ]
+    if settings.kafkaconnect.url:
+        tasks.append(
+            asyncio.create_task(
+                repeat_every(settings.kafkaconnect.update_interval, update_connectors)
+            )
+        )
+    try:
+        yield
+    finally:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+
+app = get_application(lifespan=lifespan)
 
 
 def start() -> None:
