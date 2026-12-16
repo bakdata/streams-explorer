@@ -51,22 +51,20 @@ class LinkingService(Plugin):
         self._sink_source_info = defaultdict(list, sink_source_info)
 
     @abstractmethod
-    def get_redirect_connector(self, config: dict, link_type: str) -> str | None:
-        ...
+    def get_redirect_connector(self, config: dict, link_type: str) -> str | None: ...
 
     @abstractmethod
-    def get_redirect_topic(self, topic_name: str, link_type: str) -> str | None:
-        ...
+    def get_redirect_topic(self, topic_name: str, link_type: str) -> str | None: ...
 
     @abstractmethod
-    def get_redirect_streaming_app(self, k8s_app: K8sApp, link_type: str) -> str | None:
-        ...
+    def get_redirect_streaming_app(
+        self, k8s_app: K8sApp, link_type: str
+    ) -> str | None: ...
 
     @abstractmethod
     def get_sink_source_redirects(
         self, node_type: str, sink_source_name: str
-    ) -> str | None:
-        ...
+    ) -> str | None: ...
 
     def add_streaming_app_info_item(self, info_item: NodeInfoListItem) -> None:
         self._streaming_app_info.append(info_item)

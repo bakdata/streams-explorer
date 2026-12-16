@@ -1,6 +1,6 @@
 import re
 from collections import defaultdict
-from enum import Enum
+from enum import StrEnum
 
 import networkx as nx
 from loguru import logger
@@ -29,7 +29,7 @@ class PipelineNotFound(Exception):
     pass
 
 
-class NodeDataFields(str, Enum):
+class NodeDataFields(StrEnum):
     NODE_TYPE = "node_type"
     LABEL = "label"
 
@@ -118,14 +118,15 @@ class DataFlowGraph:
             self._add_error_topic(graph, connector.name, connector_error_topic)
 
         # Add to pipeline graph
-        if pipeline is None:
-            if pipelines := self.find_associated_pipelines(
+        if pipeline is None and (
+            pipelines := self.find_associated_pipelines(
                 connector.name,
                 reverse=connector.type == KafkaConnectorTypesEnum.SINK,
                 radius=2,
-            ):
-                for pipeline in pipelines:
-                    self.add_connector(connector, pipeline=pipeline)
+            )
+        ):
+            for pipeline in pipelines:
+                self.add_connector(connector, pipeline=pipeline)
 
     def add_source(self, source: Source) -> None:
         node: GraphNode = (
@@ -189,8 +190,8 @@ class DataFlowGraph:
     def get_node_type(self, id: str) -> NodeTypesEnum:
         try:
             return self.graph.nodes[id][NodeDataFields.NODE_TYPE.value]
-        except KeyError:
-            raise NodeNotFound()
+        except KeyError as e:
+            raise NodeNotFound() from e
 
     def find_associated_pipelines(
         self, node_name: str, reverse: bool = False, radius: int = 3

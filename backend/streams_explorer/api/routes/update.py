@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends
 from loguru import logger
 
@@ -9,7 +11,7 @@ router = APIRouter()
 
 @router.post("")
 async def update(
-    streams_explorer: StreamsExplorer = Depends(get_streams_explorer),
+    streams_explorer: Annotated[StreamsExplorer, Depends(get_streams_explorer)],
 ):
     logger.info("(Re-)Building graphs")
     await streams_explorer.update_graph()

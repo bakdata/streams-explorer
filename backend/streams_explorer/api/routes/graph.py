@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, WebSocket
 from fastapi.exceptions import HTTPException
 from starlette.websockets import WebSocketDisconnect
@@ -12,25 +14,25 @@ router = APIRouter()
 
 @router.get("", response_model=Graph)
 async def get_positioned_graph(
+    streams_explorer: Annotated[StreamsExplorer, Depends(get_streams_explorer)],
     pipeline_name: str | None = None,
-    streams_explorer: StreamsExplorer = Depends(get_streams_explorer),
 ):
     if pipeline_name:
         try:
             return await streams_explorer.get_positioned_pipeline_json_graph(
                 pipeline_name
             )
-        except PipelineNotFound:
+        except PipelineNotFound as e:
             raise HTTPException(
                 status_code=404, detail=f"Pipeline '{pipeline_name}' not found"
-            )
+            ) from e
     return streams_explorer.get_positioned_json_graph()
 
 
 @router.websocket("/ws")
 async def websocket_endpoint(
     websocket: WebSocket,
-    streams_explorer: StreamsExplorer = Depends(get_streams_explorer),
+    streams_explorer: Annotated[StreamsExplorer, Depends(get_streams_explorer)],
 ):
     """Send application state updates through WebSocket."""
     await streams_explorer.client_manager.connect(websocket)

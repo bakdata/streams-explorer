@@ -1,12 +1,8 @@
-from typing import TypeVar
-
 from loguru import logger
 
 from streams_explorer.core.config import settings
 from streams_explorer.core.k8s_app import K8sApp
 from streams_explorer.models.node_information import NodeInfoListItem, NodeInfoType
-
-V = TypeVar("V")
 
 
 def find(element: str, json: dict) -> dict:
@@ -17,7 +13,7 @@ def find(element: str, json: dict) -> dict:
     return key_value
 
 
-def get_info(key: str, config: dict[str, V]) -> V | dict[str, V] | None:
+def get_info[V](key: str, config: dict[str, V]) -> V | dict[str, V] | None:
     if value := config.get(key):
         return value
 

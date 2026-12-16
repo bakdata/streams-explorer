@@ -7,33 +7,32 @@ from abc import ABC
 from collections.abc import Sequence
 from pathlib import Path
 from types import ModuleType
-from typing import Literal, TypeVar, overload
+from typing import Literal, overload
 
 from loguru import logger
 
 from streams_explorer.core.config import settings
 
 
-class Plugin(ABC):
+class Plugin(ABC):  # noqa: B024 subclasses declare the abstract methods
     """Plugin base class."""
 
     ...
 
 
-T = TypeVar("T", bound=Plugin)  # Plugin type
+@overload
+def load_plugin[T: Plugin](
+    base_class: type[T], all: Literal[False] = False
+) -> type[T] | None: ...
 
 
 @overload
-def load_plugin(base_class: type[T], all: Literal[False] = False) -> type[T] | None:
-    ...
+def load_plugin[T: Plugin](
+    base_class: type[T], all: Literal[True]
+) -> Sequence[type[T]]: ...
 
 
-@overload
-def load_plugin(base_class: type[T], all: Literal[True]) -> Sequence[type[T]]:
-    ...
-
-
-def load_plugin(
+def load_plugin[T: Plugin](
     base_class: type[T], all: bool = False
 ) -> type[T] | Sequence[type[T]] | None:
     if not settings.plugins.path:
@@ -54,7 +53,7 @@ def load_plugin(
     return modules
 
 
-def _find_class(module: ModuleType, base_class: type[T]) -> type[T] | None:
+def _find_class[T: Plugin](module: ModuleType, base_class: type[T]) -> type[T] | None:
     members = inspect.getmembers(module, inspect.isclass)
     if not members:
         return None

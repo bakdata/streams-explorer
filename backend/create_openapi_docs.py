@@ -9,5 +9,4 @@ if __name__ == "__main__":
     print("Creating docs/openapi.json")
     doc_dir = Path.cwd() / "docs"
     doc_dir.mkdir(exist_ok=True)
-    with open(doc_dir / "openapi.json", "w") as f:
-        json.dump(FastAPI.openapi(app), f)
+    (doc_dir / "openapi.json").write_text(json.dumps(FastAPI.openapi(app)))

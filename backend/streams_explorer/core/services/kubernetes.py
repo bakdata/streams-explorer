@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import asyncio
 import re
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from functools import cached_property
-from typing import TYPE_CHECKING, Awaitable, Callable, NamedTuple, TypedDict
+from typing import TYPE_CHECKING, NamedTuple, TypedDict
 
 import kubernetes_asyncio.client
 import kubernetes_asyncio.config
@@ -186,12 +187,14 @@ class Kubernetes:
     ) -> None:
         return_type = resource.return_type.__name__ if resource.return_type else None
         try:
-            async with kubernetes_asyncio.watch.Watch(return_type) as w:
-                async with w.stream(
+            async with (
+                kubernetes_asyncio.watch.Watch(return_type) as w,
+                w.stream(
                     resource.func, namespace, resource_version=resource_version
-                ) as stream:
-                    async for event in stream:
-                        await resource.callback(event)
+                ) as stream,
+            ):
+                async for event in stream:
+                    await resource.callback(event)
         except ApiException as e:
             logger.error("Kubernetes watch error {}", e)
             match e.status:

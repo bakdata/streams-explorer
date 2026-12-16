@@ -13,7 +13,6 @@ class ElasticsearchSink(ConnectorExtractor):
         config = info["config"]
         connector_class: str | None = config.get("connector.class")
         if connector_class and "ElasticsearchSinkConnector" in connector_class:
-
             connector = KafkaConnector(
                 name=connector_name,
                 config=config,

@@ -45,9 +45,7 @@ start = "main:start"
 [dependency-groups]
 dev = [
   "mypy>=0.981,<0.982",
-  "flake8>=7.5.0,<8",
-  "black>=22.6.0,<23",
-  "isort>=5.12.0,<6",
+  "ruff>=0.17.7,<0.18",
   "pytest>=7.2.0,<8",
   "pre-commit>=2.15.0,<3",
   "pytest-asyncio>=0.20.1,<0.21",
@@ -64,3 +62,31 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-root = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+output-format = "grouped"
+show-fixes = true
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+  "F", # Pyflakes
+  "E", # pycodestyle Errors
+  "W", # pycodestyle Warnings
+  "I", # isort
+  "UP", # pyupgrade
+  "B", # flake8-bugbear
+  "RUF", # Ruff-specific rules
+  "C4", # flake8-comprehensions
+  "SIM", # flake8-simplify
+  "PTH", # flake8-use-pathlib
+  "ASYNC", # flake8-async
+  "FAST", # FastAPI
+]
+ignore = [
+  "E501", # Line too long, handled by ruff-format
+  "RUF012", # type class attrs with `ClassVar` -- Too strict/trigger-happy
+]

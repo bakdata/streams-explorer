@@ -127,11 +127,9 @@ class TestExtractors:
         extractor_1_path = settings.plugins.path / "fake_extractor_1.py"
         extractor_2_path = settings.plugins.path / "fake_extractor_2.py"
         try:
-            with open(extractor_1_path, "w") as f:
-                f.write(extractor_file_1)
+            extractor_1_path.write_text(extractor_file_1)
 
-            with open(extractor_2_path, "w") as f:
-                f.write(extractor_file_2)
+            extractor_2_path.write_text(extractor_file_2)
 
             load_extractors()
 
@@ -155,8 +153,7 @@ class TestExtractors:
         settings.plugins.path = Path.cwd() / "plugins"
         extractor_3_path = settings.plugins.path / "fake_extractor_3.py"
         try:
-            with open(extractor_3_path, "w") as f:
-                f.write(extractor_file_3)
+            extractor_3_path.write_text(extractor_file_3)
 
             load_extractors()
             assert len(extractor_container.extractors) == 3
@@ -474,14 +471,14 @@ class TestExtractors:
                 name=name, api_version="v1", kind="CronJob", uid="123456789abc"
             )
         ]
-        assert not extractor.on_job_parsing(
-            job
-        ), "Job belonging to CronJob should be filtered out"
+        assert not extractor.on_job_parsing(job), (
+            "Job belonging to CronJob should be filtered out"
+        )
 
         env.clear()
-        assert not extractor.on_cron_job_parsing(
-            cron_job
-        ), "should not extract non streams app CronJob"
-        assert not extractor.on_job_parsing(
-            job
-        ), "should not extract non streams app Job"
+        assert not extractor.on_cron_job_parsing(cron_job), (
+            "should not extract non streams app CronJob"
+        )
+        assert not extractor.on_job_parsing(job), (
+            "should not extract non streams app Job"
+        )
