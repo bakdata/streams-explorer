@@ -2,10 +2,10 @@ from dataclasses import dataclass
 
 import pytest
 from confluent_kafka.admin import ConfigEntry, ConfigResource, PartitionMetadata
-from dynaconf.validator import ValidationError
+from pydantic import ValidationError
 from pytest import MonkeyPatch
 
-from streams_explorer.core.config import settings
+from streams_explorer.core.config import KafkaSettings, settings
 from streams_explorer.core.services.kafka_admin_client import KafkaAdminClient
 
 test_topic = "test-topic"
@@ -13,23 +13,13 @@ test_topic = "test-topic"
 
 class TestKafka:
     def test_settings(self):
-        # validate default
-        settings.kafka.enable = True
-        settings.validators.validate()
+        # bootstrap.servers from settings.yaml
+        KafkaSettings.model_validate(settings.kafka.model_dump() | {"enable": True})
 
-        # should fail if no broker is set
-        settings.kafka.config = {"bootstrap.servers": None}
         with pytest.raises(ValidationError):
-            settings.validators.validate()
+            KafkaSettings(enable=True, config={"bootstrap.servers": None})
 
-        # should disable when no Kafka settings are given
-        del settings.kafka.enable
-        del settings.kafka.config
-        settings.validators.validate()
-        assert settings.kafka.enable is False
-
-        # reset
-        settings.kafka.config = {"bootstrap.servers": "localhost:9092"}
+        assert KafkaSettings().enable is False
 
     def test_format_values(self):
         raw = [

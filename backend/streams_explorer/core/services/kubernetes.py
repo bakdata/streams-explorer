@@ -83,7 +83,7 @@ class K8sEvent:
 
 
 class Kubernetes:
-    context: str = settings.k8s.deployment.context
+    context: str | None = settings.k8s.deployment.context
     namespaces: list[str] = settings.k8s.deployment.namespaces
 
     def __init__(self, streams_explorer: StreamsExplorer) -> None:
