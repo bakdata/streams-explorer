@@ -30,13 +30,12 @@ repos:
         pass_filenames: false
   - repo: local
     hooks:
-      - id: mypy
-        name: mypy
-        entry: backend/run_mypy.sh
+      - id: ty
+        name: ty
+        entry: uv --directory backend run --frozen ty check
         language: system
         types: [python]
-        files: ^backend/
-        require_serial: true # run once for all files
+        pass_filenames: false
   - repo: local
     hooks:
       - id: generate-fetchers

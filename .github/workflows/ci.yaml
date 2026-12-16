@@ -36,8 +36,8 @@ jobs:
       - name: Formatting (ruff)
         run: uv run --frozen ruff format --check
 
-      - name: Typing (mypy)
-        run: uv run --frozen pre-commit run mypy --all-files
+      - name: Typing (ty)
+        run: uv run --frozen ty check --output-format=github
 
       - name: Test
         run: uv run --frozen pytest tests --cov=streams_explorer --cov-report term-missing

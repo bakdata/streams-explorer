@@ -221,9 +221,7 @@ class DataFlowGraph:
         return {
             node_id
             for node_id, data in graph.nodes(data=True)
-            if data[  # pyright: ignore[reportOptionalSubscript]
-                NodeDataFields.NODE_TYPE.value
-            ]
+            if data[NodeDataFields.NODE_TYPE.value]
             in (NodeTypesEnum.TOPIC.value, NodeTypesEnum.ERROR_TOPIC.value)
         }
 

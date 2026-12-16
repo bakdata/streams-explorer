@@ -150,14 +150,14 @@ class StreamsExplorer:
     async def handle_deployment_update(self, update: K8sDeploymentUpdate) -> None:
         item = update["object"]
         logger.info(
-            f"{item.metadata.namespace} {item.__class__.__name__} {update['type']}: {item.metadata.name}"  # pyright: ignore[reportOptionalMemberAccess]
+            f"{item.metadata.namespace} {item.__class__.__name__} {update['type']}: {item.metadata.name}"
         )
 
         app: K8sApp | None = None
         match item:
-            case V1Job():  # type: ignore[misc]
+            case V1Job():
                 app = extractor_container.on_job(item)
-            case V1CronJob():  # type: ignore[misc]
+            case V1CronJob():
                 app = extractor_container.on_cron_job(item)
             case _:
                 app = K8sApp.factory(item)

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from functools import wraps
+from typing import get_type_hints
 
 import httpx
 from loguru import logger
@@ -20,12 +21,9 @@ def default_return[**P, T](func: Callable[P, T]) -> Callable[P, T]:
     def inner(*args: P.args, **kwargs: P.kwargs) -> T:
         if url is None:
             try:
-                typ = eval(func.__annotations__["return"])
-                return typ()
+                return get_type_hints(func)["return"]()
             except KeyError as e:
-                raise Exception(
-                    f"'{func.__name__}' is missing return type annotation"
-                ) from e
+                raise Exception(f"{func!r} is missing return type annotation") from e
         return func(*args, **kwargs)
 
     return inner

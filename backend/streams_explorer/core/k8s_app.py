@@ -157,13 +157,13 @@ class K8sApp:
     @staticmethod
     def factory(k8s_object: K8sObject) -> K8sApp:
         match k8s_object:
-            case V1Deployment():  # type: ignore[misc]
+            case V1Deployment():
                 return K8sAppDeployment(k8s_object)
-            case V1StatefulSet():  # type: ignore[misc]
+            case V1StatefulSet():
                 return K8sAppStatefulSet(k8s_object)
-            case V1Job():  # type: ignore[misc]
+            case V1Job():
                 return K8sAppJob(k8s_object)
-            case V1CronJob():  # type: ignore[misc]
+            case V1CronJob():
                 return K8sAppCronJob(k8s_object)
             case _:
                 raise ValueError(k8s_object)
