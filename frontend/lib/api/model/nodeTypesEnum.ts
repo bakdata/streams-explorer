@@ -5,9 +5,6 @@
  * OpenAPI spec version: 0.1.0
  */
 
-/**
- * An enumeration.
- */
 export type NodeTypesEnum = typeof NodeTypesEnum[keyof typeof NodeTypesEnum];
 
 

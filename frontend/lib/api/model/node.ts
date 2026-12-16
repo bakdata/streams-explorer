@@ -9,6 +9,6 @@ export interface Node {
   id: string;
   label: string;
   node_type: string;
-  x?: number;
-  y?: number;
+  x?: number | null;
+  y?: number | null;
 }

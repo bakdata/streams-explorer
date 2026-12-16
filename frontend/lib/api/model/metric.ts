@@ -7,12 +7,12 @@
 
 export interface Metric {
   node_id: string;
-  messages_in?: number;
-  messages_out?: number;
-  consumer_lag?: number;
-  consumer_read_rate?: number;
-  topic_size?: number;
-  replicas?: number;
-  replicas_available?: number;
-  connector_tasks?: number;
+  messages_in?: number | null;
+  messages_out?: number | null;
+  consumer_lag?: number | null;
+  consumer_read_rate?: number | null;
+  topic_size?: number | null;
+  replicas?: number | null;
+  replicas_available?: number | null;
+  connector_tasks?: number | null;
 }

@@ -12,8 +12,8 @@ class Node(BaseModel):
     id: str
     label: str
     node_type: str
-    x: int | None = Field(default=None)
-    y: int | None = Field(default=None)
+    x: float | None = Field(default=None)
+    y: float | None = Field(default=None)
 
 
 class Metric(BaseModel):
@@ -42,7 +42,7 @@ class Graph(BaseModel):
 
 
 class ReplicaCount(NamedTuple):
-    ready: int | None
+    ready: float | None
     total: int | None
 
 

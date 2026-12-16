@@ -1,8 +1,9 @@
 from enum import StrEnum
+from functools import cache
+from typing import Annotated, Any, ClassVar
 
-import pydantic
 from loguru import logger
-from pydantic import BaseConfig, BaseModel, Extra, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
 from streams_explorer.core.extractor.default.transformer import (
     GenericTransformerConfig,
@@ -18,14 +19,13 @@ class KafkaConnectorTypesEnum(StrEnum):
 
 
 class KafkaConnectorConfig(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
     topics: str | None = Field(default=None)
     transforms: str | None = Field(default=None)
     error_topic: str | None = Field(
         default=None, alias="errors.deadletterqueue.topic.name"
     )
-
-    class Config(BaseConfig):
-        extra = Extra.allow
 
     def get_transforms(self) -> list[str]:
         if self.transforms is not None:
@@ -43,11 +43,17 @@ class KafkaConnector(BaseModel):
     )  # Deprecated please override get_topics for your kafka connector.
 
     # Do not change order here. The fallback GenericTransformerConfig should always be the last element
-    _transformers = (
+    _transformers: ClassVar[Any] = Annotated[
         RegexRouterTransformerConfig
         | TimestampRouterTransformerConfig
-        | GenericTransformerConfig
-    )
+        | GenericTransformerConfig,
+        Field(union_mode="left_to_right"),
+    ]
+
+    @classmethod
+    @cache
+    def _transformer_adapter(cls) -> TypeAdapter[RouterTransformerConfig]:
+        return TypeAdapter(cls._transformers)
 
     def get_topics(self) -> list[str]:
         """
@@ -84,15 +90,13 @@ class KafkaConnector(BaseModel):
         # transformer config without transformer_prefix
         transformer_config = {
             config_name.replace(transformer_prefix, ""): config_value
-            for config_name, config_value in self.config.dict().items()
+            for config_name, config_value in self.config.model_dump().items()
             if KafkaConnector.is_transformer_config(config_name, transformer_prefix)
         }
         transformer_config["topics"] = indices
         try:
-            transformer: RouterTransformerConfig = pydantic.parse_obj_as(
-                # HACK: https://github.com/samuelcolvin/pydantic/issues/1847
-                self._transformers,  # ty: ignore[invalid-argument-type]
-                transformer_config,
+            transformer = self._transformer_adapter().validate_python(
+                transformer_config
             )
             return transformer.get_routes()
         except ValidationError as e:

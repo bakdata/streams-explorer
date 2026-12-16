@@ -59,7 +59,7 @@ class TestNodeInfoExtractor:
             ),
         )
 
-        output = get_displayed_information_connector(connector.config.dict())
+        output = get_displayed_information_connector(connector.config.model_dump())
         assert (
             NodeInfoListItem(name="Test1", value="testValue", type=NodeInfoType.BASIC)
             in output
@@ -67,7 +67,7 @@ class TestNodeInfoExtractor:
         assert (
             NodeInfoListItem(
                 name="bar",
-                value=connector.config.dict()["foo"]["bar"],
+                value=connector.config.model_dump()["foo"]["bar"],
                 type=NodeInfoType.JSON,
             )
             in output
@@ -75,7 +75,7 @@ class TestNodeInfoExtractor:
         assert (
             NodeInfoListItem(
                 name="testlist",
-                value=str(connector.config.dict()["foo"]["test"]),
+                value=str(connector.config.model_dump()["foo"]["test"]),
                 type=NodeInfoType.BASIC,
             )
             in output

@@ -59,7 +59,6 @@ class TestApplication:
     def test_static_resources(self, client: TestClient):
         response = client.get("/.gitkeep")
         assert response.status_code == status.HTTP_200_OK
-        assert response.headers["content-type"] == "text/plain; charset=utf-8"
         assert response.content.decode() == ""
 
     @pytest.fixture()

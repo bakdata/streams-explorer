@@ -20,3 +20,4 @@ export * from './nodeInfoType';
 export * from './nodeTypesEnum';
 export * from './pipelines';
 export * from './validationError';
+export * from './validationErrorCtx';
