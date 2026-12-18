@@ -1,5 +1,5 @@
-import respx
-from httpx import Response
+import httpx2
+import pytest
 
 from streams_explorer.core.services import kafkaconnect
 from streams_explorer.core.services.kafkaconnect import KafkaConnect
@@ -36,18 +36,30 @@ class TestKafkaConnect:
             == "ElasticsearchSinkConnector"
         )
 
-    @respx.mock(base_url=kafkaconnect.url)
-    def test_sanitize_connector_config(self, respx_mock: respx.MockRouter):
+    def test_sanitize_connector_config(self, monkeypatch: pytest.MonkeyPatch):
+        requests: list[httpx2.Request] = []
+
+        def handler(request: httpx2.Request) -> httpx2.Response:
+            requests.append(request)
+            assert request.method == "PUT"
+            assert (
+                str(request.url)
+                == "http://localhost:8083/connector-plugins/ConnectorClass/config/validate"
+            )
+            return httpx2.Response(200, json=connector_data)
+
+        monkeypatch.setattr(
+            kafkaconnect,
+            "client",
+            httpx2.Client(transport=httpx2.MockTransport(handler)),
+        )
         connector_config = {
             "connector.class": "ConnectorClass",
             "connection.password": "supersecret",
         }
-        mock_route = respx_mock.put(
-            f"/connector-plugins/{connector_config['connector.class']}/config/validate",
-        ).mock(return_value=Response(200, json=connector_data))
         for _ in range(2):
             assert KafkaConnect.sanitize_connector_config(connector_config) == {
                 "connector.class": "ConnectorClass",
                 "connection.password": "[hidden]",
             }
-        assert mock_route.call_count == 1  # Verify caching works
+        assert len(requests) == 1  # Verify caching works

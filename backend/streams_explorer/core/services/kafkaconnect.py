@@ -1,4 +1,4 @@
-import httpx
+import httpx2
 from loguru import logger
 
 from streams_explorer.core.config import settings
@@ -6,19 +6,20 @@ from streams_explorer.extractors import extractor_container
 from streams_explorer.models.kafka_connector import KafkaConnector
 
 url = settings.kafkaconnect.url
+client = httpx2.Client()
 protected_keys: dict[str, set[str]] = {}
 
 
 class KafkaConnect:
     @staticmethod
     def get_connectors() -> list:
-        response = httpx.get(f"{url}/connectors")
+        response = client.get(f"{url}/connectors")
         return response.json()
 
     @staticmethod
     def get_connector_info(connector_name: str) -> dict:
         logger.info("Get connector information for {}", connector_name)
-        response = httpx.get(f"{url}/connectors/{connector_name}")
+        response = client.get(f"{url}/connectors/{connector_name}")
         info: dict = response.json()
         return info
 
@@ -37,7 +38,7 @@ class KafkaConnect:
     def retrieve_connector_class_protected_keys(
         connector_class: str, config: dict
     ) -> None:
-        response = httpx.put(
+        response = client.put(
             f"{url}/connector-plugins/{connector_class}/config/validate",
             json=config,
         )

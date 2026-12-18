@@ -1,6 +1,7 @@
+from collections.abc import Callable
+
+import httpx2
 import pytest
-import respx
-from httpx import Response
 
 from streams_explorer.core.services import schemaregistry
 from streams_explorer.core.services.dataflow_graph import NodeNotFound
@@ -9,24 +10,39 @@ from streams_explorer.core.services.schemaregistry import SchemaRegistry
 schemaregistry.url = "http://localhost:8081"
 topic = "test-topic"
 
+type Handler = Callable[[httpx2.Request], httpx2.Response]
 
-@respx.mock(base_url=schemaregistry.url)
-def test_schemaregistry_versions(respx_mock: respx.MockRouter):
-    mock_route = respx_mock.get(
-        f"/subjects/{topic}-value/versions/",
-    ).mock(return_value=Response(404))
+
+@pytest.fixture
+def mock_handler(monkeypatch: pytest.MonkeyPatch) -> Callable[[Handler], None]:
+    def mock(handler: Handler) -> None:
+        monkeypatch.setattr(
+            schemaregistry,
+            "client",
+            httpx2.Client(transport=httpx2.MockTransport(handler)),
+        )
+
+    return mock
+
+
+def test_schemaregistry_versions(mock_handler: Callable[[Handler], None]):
+    responses = [httpx2.Response(404), httpx2.Response(200, json=[1, 2, 3])]
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        assert request.url.path == f"/subjects/{topic}-value/versions/"
+        return responses.pop(0)
+
+    mock_handler(handler)
     assert SchemaRegistry.get_versions(topic) == []
-
-    versions = [1, 2, 3]
-    mock_route.mock(return_value=Response(200, json=versions))
-    assert SchemaRegistry.get_versions(topic) == versions
+    assert SchemaRegistry.get_versions(topic) == [1, 2, 3]
 
 
-@respx.mock(base_url=schemaregistry.url)
-def test_schemaregistry_schema(respx_mock: respx.MockRouter):
+def test_schemaregistry_schema(mock_handler: Callable[[Handler], None]):
     version = 1
-    respx_mock.get(f"/subjects/{topic}-value/versions/{version}").mock(
-        return_value=Response(
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        assert request.url.path == f"/subjects/{topic}-value/versions/{version}"
+        return httpx2.Response(
             200,
             json={
                 "subject": f"{topic}-value",
@@ -35,7 +51,8 @@ def test_schemaregistry_schema(respx_mock: respx.MockRouter):
                 "schema": '{"type":"record","name":"Test","namespace":"com.test","fields":[{"name":"first","type":"string"}]}',
             },
         )
-    )
+
+    mock_handler(handler)
     assert SchemaRegistry.get_schema(topic, version=version) == {
         "type": "record",
         "name": "Test",
@@ -46,7 +63,8 @@ def test_schemaregistry_schema(respx_mock: respx.MockRouter):
     }
 
 
-def test_schemaregistry_exception():
+def test_schemaregistry_exception(mock_handler: Callable[[Handler], None]):
+    mock_handler(lambda _: httpx2.Response(404, json={"error_code": 40401}))
     with pytest.raises(NodeNotFound):
         SchemaRegistry.get_schema(topic)
 
