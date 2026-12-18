@@ -1,9 +1,9 @@
 from pathlib import Path
 
 import pytest
-from dynaconf.validator import ValidationError
+from pydantic import ValidationError
 
-from streams_explorer.core.config import settings
+from streams_explorer.core.config import GrafanaSettings, Settings, settings
 from streams_explorer.core.services.linking_services import LinkingService
 from streams_explorer.defaultlinker import DefaultLinker
 from streams_explorer.linker import load_linker
@@ -36,6 +36,10 @@ class FakeLinker(LinkingService):
 """
 
 
+def validate_settings() -> None:
+    Settings.model_validate(settings.model_dump())
+
+
 def test_load_default_linker():
     linking_service = load_linker()
 
@@ -43,8 +47,8 @@ def test_load_default_linker():
 
 
 def test_load_plugin_linker():
-    settings.plugins.path = Path.cwd() / "plugins"
-    fake_linker_path = settings.plugins.path / "fake_linker.py"
+    settings.plugins.path = str(Path.cwd() / "plugins")
+    fake_linker_path = Path(settings.plugins.path) / "fake_linker.py"
     try:
         fake_linker_path.write_text(fake_linker)
 
@@ -69,7 +73,7 @@ def get_info_providers(info_list: list[NodeInfoListItem]):
 def test_default_linker_akhq():
     settings.akhq.enable = True
     settings.redpanda_console.enable = False
-    settings.validators.validate()
+    validate_settings()
 
     linking_service = DefaultLinker()
 
@@ -94,7 +98,7 @@ def test_default_linker_akhq():
 def test_default_linker_redpanda_console():
     settings.akhq.enable = False
     settings.redpanda_console.enable = True
-    settings.validators.validate()
+    validate_settings()
 
     linking_service = DefaultLinker()
 
@@ -116,17 +120,17 @@ def test_default_linker_akhq_redpanda_console():
     settings.akhq.enable = True
     settings.redpanda_console.enable = True
     with pytest.raises(ValidationError):
-        settings.validators.validate()
+        validate_settings()
 
     settings.akhq.enable = False
     settings.redpanda_console.enable = False
-    settings.validators.validate()
+    validate_settings()
 
 
 def test_default_linker_kibanalogs():
     settings.kibanalogs.enable = True
     settings.loki.enable = False
-    settings.validators.validate()
+    validate_settings()
 
     linking_service = DefaultLinker()
 
@@ -138,7 +142,7 @@ def test_default_linker_kibanalogs():
 def test_default_linker_loki():
     settings.kibanalogs.enable = False
     settings.loki.enable = True
-    settings.validators.validate()
+    validate_settings()
 
     linking_service = DefaultLinker()
 
@@ -151,16 +155,16 @@ def test_default_linker_kibanalogs_loki():
     settings.kibanalogs.enable = True
     settings.loki.enable = True
     with pytest.raises(ValidationError):
-        settings.validators.validate()
+        validate_settings()
 
     settings.kibanalogs.enable = False
     settings.loki.enable = False
-    settings.validators.validate()
+    validate_settings()
 
 
 def test_default_linker_grafana_enabled():
     settings.grafana.enable = True
-    settings.validators.validate()
+    validate_settings()
 
     linking_service = DefaultLinker()
 
@@ -170,8 +174,8 @@ def test_default_linker_grafana_enabled():
 
 
 def test_default_linker_grafana_disabled():
-    del settings.grafana.enable
-    settings.validators.validate()
+    settings.grafana = GrafanaSettings()
+    validate_settings()
 
     linking_service = DefaultLinker()
 

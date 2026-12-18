@@ -122,10 +122,10 @@ class TestExtractors:
         ]
 
     def test_load_extractors(self):
-        settings.plugins.path = Path.cwd() / "plugins"
+        settings.plugins.path = str(Path.cwd() / "plugins")
         assert len(extractor_container.extractors) == 5
-        extractor_1_path = settings.plugins.path / "fake_extractor_1.py"
-        extractor_2_path = settings.plugins.path / "fake_extractor_2.py"
+        extractor_1_path = Path(settings.plugins.path) / "fake_extractor_1.py"
+        extractor_2_path = Path(settings.plugins.path) / "fake_extractor_2.py"
         try:
             extractor_1_path.write_text(extractor_file_1)
 
@@ -150,8 +150,8 @@ class TestExtractors:
             extractor_2_path.unlink()
 
     def test_load_extractor_multiple_inheritance(self):
-        settings.plugins.path = Path.cwd() / "plugins"
-        extractor_3_path = settings.plugins.path / "fake_extractor_3.py"
+        settings.plugins.path = str(Path.cwd() / "plugins")
+        extractor_3_path = Path(settings.plugins.path) / "fake_extractor_3.py"
         try:
             extractor_3_path.write_text(extractor_file_3)
 
@@ -166,7 +166,7 @@ class TestExtractors:
             extractor_3_path.unlink()
 
     def test_load_extractors_without_defaults(self):
-        settings.plugins.path = Path.cwd() / "plugins"
+        settings.plugins.path = str(Path.cwd() / "plugins")
         extractor_container.extractors.clear()
         load_extractors()
 

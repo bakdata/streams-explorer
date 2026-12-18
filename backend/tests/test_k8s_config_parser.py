@@ -17,7 +17,7 @@ config_parser_file = (
 class TestK8sConfigParser:
     @pytest.fixture(autouse=True)
     def setup_teardown(self):
-        settings.plugins.path = Path.cwd() / "plugins"
+        settings.plugins.path = str(Path.cwd() / "plugins")
         yield
         settings.plugins.path = "./plugins"
 
@@ -26,7 +26,7 @@ class TestK8sConfigParser:
         assert config_parser is StreamsBootstrapEnvParser
 
     def test_load_custom(self):
-        path = settings.plugins.path / "config_parser.py"
+        path = Path(settings.plugins.path) / "config_parser.py"
         try:
             path.write_text(config_parser_file)
 

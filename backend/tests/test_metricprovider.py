@@ -37,8 +37,10 @@ class TestMetricProvider:
         assert isinstance(metric_provider, PrometheusMetricProvider)
 
     def test_load_metric_provider_plugin(self):
-        settings.plugins.path = Path.cwd() / "plugins"
-        fake_metric_provider_path = settings.plugins.path / "fake_metric_provider.py"
+        settings.plugins.path = str(Path.cwd() / "plugins")
+        fake_metric_provider_path = (
+            Path(settings.plugins.path) / "fake_metric_provider.py"
+        )
         try:
             fake_metric_provider_path.write_text(self.fake_metric_provider)
 
