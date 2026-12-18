@@ -45,7 +45,7 @@
     "mock-socket": "^9.1.5",
     "next-router-mock": "^0.6.1",
     "nock": "^13.1.4",
-    "orval": "^8.18.0",
+    "orval": "^8.22.0",
     "react-test-renderer": "^17.0.2",
     "whatwg-fetch": "^3.6.2"
   }
