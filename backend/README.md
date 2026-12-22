@@ -100,13 +100,13 @@ uv run start
 1. Install dependencies
 
 ```sh
-npm ci
+bun install
 ```
 
 2. Start the frontend server
 
 ```sh
-npm run build && npm run prod
+bun run build && bun run prod
 ```
 
 Visit <http://localhost:3000>

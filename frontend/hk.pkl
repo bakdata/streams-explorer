@@ -4,6 +4,7 @@ import "hk:/Builtins.pkl"
 
 steps {
   ["oxlint"] = (Builtins.ox_lint) {
+    prefix = List("bun", "run")
     exclude = List("lib/api/**")
   }
 }

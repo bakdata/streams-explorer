@@ -1,7 +1,4 @@
-[env]
-_.path = ["{{config_root}}/node_modules/.bin"]
-
-[deps.npm]
+[deps.bun]
 auto = true
 
 [skills.playwright-cli]

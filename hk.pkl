@@ -35,16 +35,16 @@ steps {
 // runs with the backend's OpenAPI step, which is too slow for every commit
 local apiSteps = new Mapping<String, Step> {
   ["api-client"] {
-    glob = List("backend/openapi.json", "frontend/orval.config.ts", "frontend/package-lock.json")
+    glob = List("backend/openapi.json", "frontend/orval.config.ts", "frontend/bun.lock")
     depends = "backend:openapi"
     // orval can't write its schemas elsewhere, so the check regenerates in place
     check = new CommandSpec {
       command =
-        #"mise -C frontend x --no-deps -- orval --config orval.config.ts && git diff --exit-code -- frontend/lib/api && test -z "$(git ls-files --others --exclude-standard -- frontend/lib/api)""#
+        #"mise -C frontend x --no-deps -- bun run orval --config orval.config.ts && git diff --exit-code -- frontend/lib/api && test -z "$(git ls-files --others --exclude-standard -- frontend/lib/api)""#
       effect = "write"
     }
     fix = new CommandSpec {
-      command = "mise -C frontend x --no-deps -- orval --config orval.config.ts"
+      command = "mise -C frontend x --no-deps -- bun run orval --config orval.config.ts"
       effect = "write"
     }
     stage = List("frontend/lib/api/**")

@@ -1,12 +1,12 @@
 # build stage 1: frontend
-FROM node:24 AS frontend
+FROM oven/bun:1.5.0 AS frontend
 
 WORKDIR /build
-COPY ./frontend/package.json ./frontend/package-lock.json /build/
-RUN npm ci
+COPY ./frontend/package.json ./frontend/bun.lock ./frontend/bunfig.toml /build/
+RUN bun install --frozen-lockfile
 
 COPY ./frontend /build
-RUN npm run build
+RUN bun run build
 
 # build stage 2: backend
 FROM python:3.15-slim AS backend
