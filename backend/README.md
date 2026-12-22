@@ -238,7 +238,7 @@ from streams_explorer.core.k8s_config_parser import StreamsBootstrapArgsParser
 For other setups a custom config parser plugin can be created by inheriting from the [`K8sConfigParser`](https://github.com/bakdata/streams-explorer/blob/main/backend/streams_explorer/core/k8s_config_parser.py) class and implementing the `parse` method. In this example we're retrieving the streaming app configurations from an external REST API. In order for a deployment to be indentified as streaming app, input and output topics are required.
 
 ```python
-import httpx
+import httpx2
 
 from streams_explorer.core.k8s_config_parser import K8sConfigParser
 from streams_explorer.models.k8s import K8sConfig
@@ -254,6 +254,6 @@ class CustomConfigParser(K8sConfigParser):
     def parse(self) -> K8sConfig:
         """Retrieve app config from REST endpoint."""
         name = self.get_name()
-        data = httpx.get(f"url/config/{name}").json()
+        data = httpx2.get(f"url/config/{name}").json()
         return K8sConfig(**data)
 ```
