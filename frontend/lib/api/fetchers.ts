@@ -9,9 +9,14 @@ import {
   useQuery
 } from '@tanstack/react-query';
 import type {
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
   MutationFunction,
+  QueryClient,
   QueryFunction,
   QueryKey,
+  UndefinedInitialDataOptions,
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
@@ -124,13 +129,13 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     /** @summary Update */
 export const useUpdateApiUpdatePost = <TError = globalThis.Error & { info?: unknown; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateApiUpdatePost>>, TError,void, TContext>, fetch?: RequestInit}
- ): UseMutationResult<
+ , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateApiUpdatePost>>,
         TError,
         void,
         TContext
       > => {
-      return useMutation(getUpdateApiUpdatePostMutationOptions(options));
+      return useMutation(getUpdateApiUpdatePostMutationOptions(options), queryClient);
     }
 
 export const getGetPositionedGraphApiGraphGetUrl = (params?: GetPositionedGraphApiGraphGetParams,) => {
@@ -184,13 +189,14 @@ export const getPositionedGraphApiGraphGet = async (params?: GetPositionedGraphA
 
 
 export const getGetPositionedGraphApiGraphGetQueryKey = (params?: GetPositionedGraphApiGraphGetParams,) => {
-    return [
+    const queryKey = [
     `/api/graph`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, globalThis.Error & { info?: HTTPValidationError; status?: number }>;
     }
 
 
-export const getGetPositionedGraphApiGraphGetQueryOptions = <TData = Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(params?: GetPositionedGraphApiGraphGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError, TData>, fetch?: RequestInit}
+export const getGetPositionedGraphApiGraphGetQueryOptions = <TData = Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(params?: GetPositionedGraphApiGraphGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -205,7 +211,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError> }
 }
 
 export type GetPositionedGraphApiGraphGetQueryResult = NonNullable<Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>>
@@ -214,13 +220,40 @@ export type GetPositionedGraphApiGraphGetQueryError = globalThis.Error & { info?
 
 /** @summary Get Positioned Graph */
 export function useGetPositionedGraphApiGraphGet<TData = Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
- params?: GetPositionedGraphApiGraphGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError, TData>, fetch?: RequestInit}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+ params: undefined |  GetPositionedGraphApiGraphGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>,
+          TError,
+          Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError> }
+/** @summary Get Positioned Graph */
+export function useGetPositionedGraphApiGraphGet<TData = Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
+ params?: GetPositionedGraphApiGraphGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>,
+          TError,
+          Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError> }
+/** @summary Get Positioned Graph */
+export function useGetPositionedGraphApiGraphGet<TData = Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
+ params?: GetPositionedGraphApiGraphGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError> }
+/** @summary Get Positioned Graph */
+export function useGetPositionedGraphApiGraphGet<TData = Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
+ params?: GetPositionedGraphApiGraphGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError> } {
 
   const queryOptions = getGetPositionedGraphApiGraphGetQueryOptions(params,options)
 
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPositionedGraphApiGraphGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -275,13 +308,14 @@ export const getPipelinesApiPipelinesGet = async ( options?: RequestInit): Promi
 
 
 export const getGetPipelinesApiPipelinesGetQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/pipelines`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, globalThis.Error & { info?: unknown; status?: number }>;
     }
 
 
-export const getGetPipelinesApiPipelinesGetQueryOptions = <TData = Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError = globalThis.Error & { info?: unknown; status?: number }>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError, TData>, fetch?: RequestInit}
+export const getGetPipelinesApiPipelinesGetQueryOptions = <TData = Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError = globalThis.Error & { info?: unknown; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -296,7 +330,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError> }
 }
 
 export type GetPipelinesApiPipelinesGetQueryResult = NonNullable<Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>>
@@ -305,13 +339,40 @@ export type GetPipelinesApiPipelinesGetQueryError = globalThis.Error & { info?: 
 
 /** @summary Get Pipelines */
 export function useGetPipelinesApiPipelinesGet<TData = Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError, TData>, fetch?: RequestInit}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>,
+          TError,
+          Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError> }
+/** @summary Get Pipelines */
+export function useGetPipelinesApiPipelinesGet<TData = Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>,
+          TError,
+          Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError> }
+/** @summary Get Pipelines */
+export function useGetPipelinesApiPipelinesGet<TData = Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError> }
+/** @summary Get Pipelines */
+export function useGetPipelinesApiPipelinesGet<TData = Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError> } {
 
   const queryOptions = getGetPipelinesApiPipelinesGetQueryOptions(options)
 
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPipelinesApiPipelinesGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -366,13 +427,14 @@ export const getNodeInfoApiNodeNodeIdGet = async (nodeId: string, options?: Requ
 
 
 export const getGetNodeInfoApiNodeNodeIdGetQueryKey = (nodeId: string,) => {
-    return [
+    const queryKey = [
     `/api/node/${nodeId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, globalThis.Error & { info?: HTTPValidationError; status?: number }>;
     }
 
 
-export const getGetNodeInfoApiNodeNodeIdGetQueryOptions = <TData = Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(nodeId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError, TData>, fetch?: RequestInit}
+export const getGetNodeInfoApiNodeNodeIdGetQueryOptions = <TData = Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(nodeId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -387,7 +449,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: nodeId !== null && nodeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, enabled: nodeId !== null && nodeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError> }
 }
 
 export type GetNodeInfoApiNodeNodeIdGetQueryResult = NonNullable<Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>>
@@ -396,13 +458,40 @@ export type GetNodeInfoApiNodeNodeIdGetQueryError = globalThis.Error & { info?: 
 
 /** @summary Get Node Info */
 export function useGetNodeInfoApiNodeNodeIdGet<TData = Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
- nodeId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError, TData>, fetch?: RequestInit}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+ nodeId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>,
+          TError,
+          Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError> }
+/** @summary Get Node Info */
+export function useGetNodeInfoApiNodeNodeIdGet<TData = Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
+ nodeId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>,
+          TError,
+          Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError> }
+/** @summary Get Node Info */
+export function useGetNodeInfoApiNodeNodeIdGet<TData = Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
+ nodeId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError> }
+/** @summary Get Node Info */
+export function useGetNodeInfoApiNodeNodeIdGet<TData = Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
+ nodeId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError> } {
 
   const queryOptions = getGetNodeInfoApiNodeNodeIdGetQueryOptions(nodeId,options)
 
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeInfoApiNodeNodeIdGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -457,13 +546,14 @@ export const getNodeSchemaVersionsApiNodeNodeIdSchemaGet = async (nodeId: string
 
 
 export const getGetNodeSchemaVersionsApiNodeNodeIdSchemaGetQueryKey = (nodeId: string,) => {
-    return [
+    const queryKey = [
     `/api/node/${nodeId}/schema`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, globalThis.Error & { info?: HTTPValidationError; status?: number }>;
     }
 
 
-export const getGetNodeSchemaVersionsApiNodeNodeIdSchemaGetQueryOptions = <TData = Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(nodeId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError, TData>, fetch?: RequestInit}
+export const getGetNodeSchemaVersionsApiNodeNodeIdSchemaGetQueryOptions = <TData = Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(nodeId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -478,7 +568,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: nodeId !== null && nodeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, enabled: nodeId !== null && nodeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError> }
 }
 
 export type GetNodeSchemaVersionsApiNodeNodeIdSchemaGetQueryResult = NonNullable<Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>>
@@ -487,13 +577,40 @@ export type GetNodeSchemaVersionsApiNodeNodeIdSchemaGetQueryError = globalThis.E
 
 /** @summary Get Node Schema Versions */
 export function useGetNodeSchemaVersionsApiNodeNodeIdSchemaGet<TData = Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
- nodeId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError, TData>, fetch?: RequestInit}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+ nodeId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>,
+          TError,
+          Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError> }
+/** @summary Get Node Schema Versions */
+export function useGetNodeSchemaVersionsApiNodeNodeIdSchemaGet<TData = Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
+ nodeId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>,
+          TError,
+          Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError> }
+/** @summary Get Node Schema Versions */
+export function useGetNodeSchemaVersionsApiNodeNodeIdSchemaGet<TData = Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
+ nodeId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError> }
+/** @summary Get Node Schema Versions */
+export function useGetNodeSchemaVersionsApiNodeNodeIdSchemaGet<TData = Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
+ nodeId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError> } {
 
   const queryOptions = getGetNodeSchemaVersionsApiNodeNodeIdSchemaGetQueryOptions(nodeId,options)
 
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeSchemaVersionsApiNodeNodeIdSchemaGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -551,14 +668,15 @@ export const getNodeSchemaApiNodeNodeIdSchemaVersionGet = async (nodeId: string,
 
 export const getGetNodeSchemaApiNodeNodeIdSchemaVersionGetQueryKey = (nodeId: string,
     version: number,) => {
-    return [
+    const queryKey = [
     `/api/node/${nodeId}/schema/${version}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, globalThis.Error & { info?: HTTPValidationError; status?: number }>;
     }
 
 
 export const getGetNodeSchemaApiNodeNodeIdSchemaVersionGetQueryOptions = <TData = Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(nodeId: string,
-    version: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError, TData>, fetch?: RequestInit}
+    version: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -573,7 +691,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: nodeId !== null && nodeId !== undefined && version !== null && version !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, enabled: nodeId !== null && nodeId !== undefined && version !== null && version !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError> }
 }
 
 export type GetNodeSchemaApiNodeNodeIdSchemaVersionGetQueryResult = NonNullable<Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>>
@@ -583,13 +701,43 @@ export type GetNodeSchemaApiNodeNodeIdSchemaVersionGetQueryError = globalThis.Er
 /** @summary Get Node Schema */
 export function useGetNodeSchemaApiNodeNodeIdSchemaVersionGet<TData = Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
  nodeId: string,
-    version: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError, TData>, fetch?: RequestInit}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+    version: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>,
+          TError,
+          Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError> }
+/** @summary Get Node Schema */
+export function useGetNodeSchemaApiNodeNodeIdSchemaVersionGet<TData = Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
+ nodeId: string,
+    version: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>,
+          TError,
+          Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError> }
+/** @summary Get Node Schema */
+export function useGetNodeSchemaApiNodeNodeIdSchemaVersionGet<TData = Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
+ nodeId: string,
+    version: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError> }
+/** @summary Get Node Schema */
+export function useGetNodeSchemaApiNodeNodeIdSchemaVersionGet<TData = Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
+ nodeId: string,
+    version: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError> } {
 
   const queryOptions = getGetNodeSchemaApiNodeNodeIdSchemaVersionGetQueryOptions(nodeId,version,options)
 
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNodeSchemaApiNodeNodeIdSchemaVersionGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -654,14 +802,15 @@ export const getLinkingApiNodeLinkingNodeIdGet = async (nodeId: string,
 
 export const getGetLinkingApiNodeLinkingNodeIdGetQueryKey = (nodeId: string,
     params?: GetLinkingApiNodeLinkingNodeIdGetParams,) => {
-    return [
+    const queryKey = [
     `/api/node/linking/${nodeId}`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, globalThis.Error & { info?: HTTPValidationError; status?: number }>;
     }
 
 
 export const getGetLinkingApiNodeLinkingNodeIdGetQueryOptions = <TData = Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(nodeId: string,
-    params: GetLinkingApiNodeLinkingNodeIdGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError, TData>, fetch?: RequestInit}
+    params: GetLinkingApiNodeLinkingNodeIdGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -676,7 +825,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: nodeId !== null && nodeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, enabled: nodeId !== null && nodeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError> }
 }
 
 export type GetLinkingApiNodeLinkingNodeIdGetQueryResult = NonNullable<Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>>
@@ -686,13 +835,43 @@ export type GetLinkingApiNodeLinkingNodeIdGetQueryError = globalThis.Error & { i
 /** @summary Get Linking */
 export function useGetLinkingApiNodeLinkingNodeIdGet<TData = Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
  nodeId: string,
-    params: GetLinkingApiNodeLinkingNodeIdGetParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError, TData>, fetch?: RequestInit}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+    params: GetLinkingApiNodeLinkingNodeIdGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>,
+          TError,
+          Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError> }
+/** @summary Get Linking */
+export function useGetLinkingApiNodeLinkingNodeIdGet<TData = Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
+ nodeId: string,
+    params: GetLinkingApiNodeLinkingNodeIdGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>,
+          TError,
+          Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError> }
+/** @summary Get Linking */
+export function useGetLinkingApiNodeLinkingNodeIdGet<TData = Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
+ nodeId: string,
+    params: GetLinkingApiNodeLinkingNodeIdGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError> }
+/** @summary Get Linking */
+export function useGetLinkingApiNodeLinkingNodeIdGet<TData = Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError = globalThis.Error & { info?: HTTPValidationError; status?: number }>(
+ nodeId: string,
+    params: GetLinkingApiNodeLinkingNodeIdGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError> } {
 
   const queryOptions = getGetLinkingApiNodeLinkingNodeIdGetQueryOptions(nodeId,params,options)
 
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLinkingApiNodeLinkingNodeIdGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -747,13 +926,14 @@ export const getMetricsApiMetricsGet = async ( options?: RequestInit): Promise<M
 
 
 export const getGetMetricsApiMetricsGetQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/metrics`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, globalThis.Error & { info?: unknown; status?: number }>;
     }
 
 
-export const getGetMetricsApiMetricsGetQueryOptions = <TData = Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError = globalThis.Error & { info?: unknown; status?: number }>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError, TData>, fetch?: RequestInit}
+export const getGetMetricsApiMetricsGetQueryOptions = <TData = Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError = globalThis.Error & { info?: unknown; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -768,7 +948,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError> }
 }
 
 export type GetMetricsApiMetricsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getMetricsApiMetricsGet>>>
@@ -777,13 +957,40 @@ export type GetMetricsApiMetricsGetQueryError = globalThis.Error & { info?: unkn
 
 /** @summary Get Metrics */
 export function useGetMetricsApiMetricsGet<TData = Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError, TData>, fetch?: RequestInit}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMetricsApiMetricsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getMetricsApiMetricsGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError> }
+/** @summary Get Metrics */
+export function useGetMetricsApiMetricsGet<TData = Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMetricsApiMetricsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getMetricsApiMetricsGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError> }
+/** @summary Get Metrics */
+export function useGetMetricsApiMetricsGet<TData = Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError> }
+/** @summary Get Metrics */
+export function useGetMetricsApiMetricsGet<TData = Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError> } {
 
   const queryOptions = getGetMetricsApiMetricsGetQueryOptions(options)
 
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMetricsApiMetricsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -1,8 +1,8 @@
 import { CopyOutlined } from "@ant-design/icons";
+import ReactJson from "@microlink/react-json-view";
 import { Alert, Button, Descriptions, message, Space, Spin } from "antd";
 import copy from "copy-to-clipboard";
 import React from "react";
-import ReactJson from "react-json-view";
 import {
   useGetLinkingApiNodeLinkingNodeIdGet,
   useGetNodeInfoApiNodeNodeIdGet,
@@ -20,7 +20,7 @@ const Details = ({ nodeId }: DetailsProps) => {
   if (isLoading) {
     return (
       <div className={style.loadingSpinnerContainer}>
-        <Spin tip="Loading..." />
+        <Spin description="Loading..." />
       </div>
     );
   }
@@ -28,7 +28,7 @@ const Details = ({ nodeId }: DetailsProps) => {
     return (
       <Alert
         data-testid="no-node-info"
-        message="No node details available"
+        title="No node details available"
         type="warning"
       />
     );
@@ -75,7 +75,7 @@ const NodeInfoDetail = ({ infoListItem, nodeId }: NodeInfoDetailProps) => {
     case "link":
       return <LinkInfo nodeId={nodeId} infoListItem={infoListItem} />;
     default:
-      return <React.Fragment>{infoListItem.value}</React.Fragment>;
+      return <>{infoListItem.value as string}</>;
   }
 };
 
@@ -87,7 +87,7 @@ const LinkInfo = ({ infoListItem, nodeId }: NodeInfoDetailProps) => {
     );
 
   if (isLoading) {
-    return <Spin tip="Loading link..." />;
+    return <Spin description="Loading link..." />;
   }
   if (linkToService) {
     return (

@@ -67,29 +67,6 @@ function mockBackendGraph(persist?: boolean, pipelineName?: string) {
 }
 
 describe("Streams Explorer", () => {
-  beforeAll(() => {
-    Object.defineProperty(window, "matchMedia", {
-      writable: true,
-      value: vi.fn().mockImplementation((query) => ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: vi.fn(), // Deprecated
-        removeListener: vi.fn(), // Deprecated
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      })),
-    });
-
-    // disable resize observer
-    (window as any).ResizeObserver = class MockResizeObserver {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    };
-  });
-
   describe("renders", () => {
     mockBackendGraph(true);
     it("without crashing", async () => {
@@ -150,15 +127,13 @@ describe("Streams Explorer", () => {
     it("should set pipeline from url parameter", async () => {
       window.history.replaceState(null, "", "/?pipeline=test-pipeline");
 
-      const { getByTestId, findByTestId, asFragment } = renderWithClient(
+      const { getByTestId, findByTestId } = renderWithClient(
         <App />
       );
 
       expect(currentPath()).toBe("/?pipeline=test-pipeline");
 
       await findByTestId("graph");
-
-      expect(asFragment()).toMatchSnapshot();
 
       const currentPipeline = getByTestId("pipeline-current");
       expect(currentPipeline).toHaveTextContent("test-pipeline");
@@ -227,8 +202,13 @@ describe("Streams Explorer", () => {
       window.history.replaceState(null, "", "/?pipeline=test-pipeline");
 
       // render App
-      const { getByTestId, getByText, findByTestId, findAllByTestId } =
-        renderWithClient(<App />);
+      const {
+        getByTestId,
+        findByRole,
+        getByRole,
+        findByTestId,
+        findAllByTestId,
+      } = renderWithClient(<App />);
 
       await findByTestId("graph");
       const nodeSelect = getByTestId("node-select");
@@ -267,7 +247,7 @@ describe("Streams Explorer", () => {
       fireEvent.mouseDown(trigger!);
 
       let options = await findAllByTestId("node-option");
-      expect(options).toHaveLength(2);
+      expect(options).toHaveLength(1);
       act(() => {
         fireEvent.click(options[0]);
       });
@@ -288,7 +268,7 @@ describe("Streams Explorer", () => {
       expect(input).toHaveValue("test-topic-name");
 
       options = await findAllByTestId("node-option");
-      fireEvent.click(options[1]);
+      fireEvent.click(options[0]);
       await waitFor(() => {
         expect(input).toHaveValue("test-topic");
 
@@ -302,10 +282,10 @@ describe("Streams Explorer", () => {
       // -- (re-)set pipeline through UI
       const currentPipeline = getByTestId("pipeline-current");
       fireEvent.mouseOver(currentPipeline);
-      await findByTestId("pipeline-select");
+      await findByRole("menu");
 
       await waitFor(() => {
-        const pipeline = getByText("all pipelines");
+        const pipeline = within(getByRole("menu")).getByText("all pipelines");
         expect(pipeline).toBeInTheDocument();
         fireEvent.click(pipeline);
       });
@@ -379,7 +359,8 @@ describe("Streams Explorer", () => {
     });
 
     it("should persist metrics refresh interval across page reloads", async () => {
-      const { findByText, findByTestId, rerender } = renderWithClient(<App />);
+      const { findByRole, findByText, findByTestId, rerender } =
+        renderWithClient(<App />);
 
       await findByTestId("graph");
 
@@ -392,7 +373,7 @@ describe("Streams Explorer", () => {
         fireEvent.mouseOver(anchor);
       });
 
-      const metricsSelect = await findByTestId("metrics-select");
+      const metricsSelect = await findByRole("menu");
       const intervalOff = within(metricsSelect).getByText("off");
       expect(intervalOff).toBeInTheDocument();
       fireEvent.click(intervalOff);

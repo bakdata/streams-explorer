@@ -4,7 +4,7 @@ import {
   Button,
   Dropdown,
   Layout,
-  Menu,
+  MenuProps,
   message,
   Row,
   Spin,
@@ -67,7 +67,7 @@ const App: React.FC = () => {
   const {
     mutate: updateMutate,
     mutateAsync: updateMutateAsync,
-    isLoading: isUpdating,
+    isPending: isUpdating,
   } = useUpdateApiUpdatePost();
 
   const {
@@ -167,43 +167,28 @@ const App: React.FC = () => {
     }
   }, [pipelineError]);
 
-  const menuPipeline = (
-    <Menu
-      data-testid="pipeline-select"
-      onClick={(e) => {
-        let pipeline = e.key.toString();
-        if (pipeline === ALL_PIPELINES) {
-          router.push("/");
-        } else {
-          router.push(`/?pipeline=${e.key.toString()}`);
-        }
-        setCurrentPipeline(e.key.toString());
-        setFocusedNode(undefined);
-      }}
-    >
-      <Menu.Item key={ALL_PIPELINES}>
-        <i>{ALL_PIPELINES}</i>
-      </Menu.Item>
-      {pipelines?.pipelines.map((name: string) => (
-        <Menu.Item data-testid="pipeline-option" key={name}>
-          {name}
-        </Menu.Item>
-      ))}
-    </Menu>
-  );
+  const pipelineMenu: MenuProps = {
+    items: [
+      { key: ALL_PIPELINES, label: <i>{ALL_PIPELINES}</i> },
+      ...(pipelines?.pipelines ?? []).map((name) => ({
+        key: name,
+        label: name,
+      })),
+    ],
+    onClick: ({ key }) => {
+      router.push(key === ALL_PIPELINES ? "/" : `/?pipeline=${key}`);
+      setCurrentPipeline(key);
+      setFocusedNode(undefined);
+    },
+  };
 
-  const menuRefresh = (
-    <Menu
-      data-testid="metrics-select"
-      onClick={(e) => {
-        setRefreshInterval(Number(e.key));
-      }}
-    >
-      {Object.keys(refreshIntervals).map((key: any) => (
-        <Menu.Item key={key}>{refreshIntervals[key]}</Menu.Item>
-      ))}
-    </Menu>
-  );
+  const refreshMenu: MenuProps = {
+    items: Object.entries(refreshIntervals).map(([key, label]) => ({
+      key,
+      label,
+    })),
+    onClick: ({ key }) => setRefreshInterval(Number(key)),
+  };
 
   if (
     !isLoadingGraph
@@ -213,27 +198,25 @@ const App: React.FC = () => {
     return (
       <div ref={ref} className="application">
         <Layout className="layout">
-          <Header className="header" style={{ zIndex: 2 }}>
-            <Menu theme="dark" mode="horizontal" selectable={false}>
-              <Menu.Item key="1">
-                Pipeline:&nbsp;
-                <Dropdown overlay={menuPipeline} placement="bottomLeft" arrow>
-                  <Button data-testid="pipeline-current">
-                    {currentPipeline}
-                  </Button>
-                </Dropdown>
-              </Menu.Item>
-              <Menu.Item key="2">
-                <Search
-                  nodes={graph?.nodes}
-                  focusedNode={focusedNode}
-                  setFocusedNode={setFocusedNode}
-                  setDetailNode={setDetailNode}
-                />
-              </Menu.Item>
-              <Menu.Item
-                key="3"
-                style={{ float: "right", marginLeft: "auto" }}
+          <Header className="header">
+            <div>
+              Pipeline:&nbsp;
+              <Dropdown menu={pipelineMenu} placement="bottomLeft" arrow>
+                <Button data-testid="pipeline-current">
+                  {currentPipeline}
+                </Button>
+              </Dropdown>
+            </div>
+            <Search
+              nodes={graph?.nodes}
+              focusedNode={focusedNode}
+              setFocusedNode={setFocusedNode}
+              setDetailNode={setDetailNode}
+            />
+            <div className="headerActions">
+              <Button
+                type="dashed"
+                ghost
                 onClick={() => {
                   updateMutate(undefined, {
                     onSuccess: () => router.reload(),
@@ -241,22 +224,22 @@ const App: React.FC = () => {
                   });
                 }}
               >
-                <Button type="dashed" ghost={true}>
-                  Update Graphs
-                </Button>
-              </Menu.Item>
-              <Menu.Item key="4" style={{ float: "right" }}>
-                <Settings animate={animate} setAnimate={setAnimate} />
-              </Menu.Item>
-              <Menu.Item key="5" style={{ float: "right" }}>
+                Update Graphs
+              </Button>
+              <Settings animate={animate} setAnimate={setAnimate} />
+              <div>
                 Metrics refresh:&nbsp;
-                <Dropdown overlay={menuRefresh}>
-                  <a href={"/#"} onClick={(e) => e.preventDefault()}>
+                <Dropdown menu={refreshMenu}>
+                  <a
+                    className="metricsRefresh"
+                    href="/#"
+                    onClick={(e) => e.preventDefault()}
+                  >
                     {refreshIntervals[refreshInterval]} <DownOutlined />
                   </a>
                 </Dropdown>
-              </Menu.Item>
-            </Menu>
+              </div>
+            </div>
             {isFetchingMetrics && (
               <Spin
                 data-testid="metrics-spinner"
@@ -293,7 +276,7 @@ const App: React.FC = () => {
                 )
                 : (
                   <Alert
-                    message="Error"
+                    title="Error"
                     description="Could not load graph"
                     type="error"
                     showIcon
@@ -322,7 +305,7 @@ const App: React.FC = () => {
       <div className="spinningContainer">
         <Spin
           data-testid="loading"
-          tip={isUpdating ? "Updating Pipelines..." : "Loading..."}
+          description={isUpdating ? "Updating Pipelines..." : "Loading..."}
         />
       </div>
     </div>
