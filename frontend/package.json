@@ -12,19 +12,19 @@
     "generate-fetcher": "orval --config orval.config.ts"
   },
   "dependencies": {
-    "@ant-design/icons": "^4.7.0",
-    "@antv/g-base": "^0.5.11",
-    "@antv/g-canvas": "^0.5.12",
-    "@antv/g6": "^4.6.15",
+    "@ant-design/icons": "^4.8.3",
+    "@antv/g-base": "^0.5.16",
+    "@antv/g-canvas": "^0.5.17",
+    "@antv/g6": "^4.8.25",
     "@antv/util": "^2.0.17",
     "@tanstack/react-query": "^4.44.0",
-    "antd": "^4.16.13",
-    "copy-to-clipboard": "^3.3.1",
-    "millify": "^4.0.0",
+    "antd": "^4.24.16",
+    "copy-to-clipboard": "^3.3.3",
+    "millify": "^4.0.1",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
     "react-json-view": "^1.21.3",
-    "react-resize-detector": "^6.7.6"
+    "react-resize-detector": "^6.7.8"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
