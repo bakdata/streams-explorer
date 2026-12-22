@@ -316,18 +316,19 @@ describe("Streams Explorer", () => {
       const nockPipeline = nock("http://localhost")
         .persist(true)
         .get(`/api/graph?pipeline_name=doesnt-exist`)
-        .reply(404);
+        .reply(404, { detail: "Pipeline 'doesnt-exist' not found" });
 
       const nockUpdate = nock("http://localhost")
         .post(`/api/update`)
-        .reply(200);
+        .reply(200, "null");
 
       window.history.replaceState(null, "", "/?pipeline=doesnt-exist");
 
-      const { findByTestId } = renderWithClient(<App />);
+      const { findByTestId, findByText } = renderWithClient(<App />);
 
       expect(currentPath()).toBe("/?pipeline=doesnt-exist");
 
+      await findByText("Pipeline 'doesnt-exist' not found");
       await findByTestId("graph");
 
       const currentPipeline = await findByTestId("pipeline-current");
@@ -352,7 +353,7 @@ describe("Streams Explorer", () => {
 
       const nockUpdate = nock("http://localhost")
         .post(`/api/update`)
-        .reply(200);
+        .reply(200, "null");
 
       window.history.replaceState(null, "", "/?pipeline=avail-after-scrape");
 

@@ -17,7 +17,6 @@ import {
   useGetPositionedGraphApiGraphGet,
   useUpdateApiUpdatePost,
 } from "../lib/api/fetchers";
-import { HTTPValidationError } from "../lib/api/model";
 import { useRouter } from "../lib/router";
 import DetailsCard from "./DetailsCard";
 import Node from "./graph/Node";
@@ -127,17 +126,13 @@ const App: React.FC = () => {
   useEffect(() => {
     if (!graphError) return;
 
-    let errorMessage: string | undefined;
-    const err = graphError as any;
-    if (err?.data) {
-      const data = err.data as HTTPValidationError;
-      if (data.detail) {
-        errorMessage = data.detail.toString();
-      }
-    }
-    message.error(errorMessage || "Failed loading graph", 5);
+    const detail: unknown = graphError.info?.detail;
+    message.error(
+      typeof detail === "string" ? detail : "Failed loading graph",
+      5
+    );
 
-    if (err?.status !== 404 || currentPipeline === ALL_PIPELINES) return;
+    if (graphError.status !== 404 || currentPipeline === ALL_PIPELINES) return;
 
     // Pipeline not found — scrape then retry, sequentially.
     const hideMessage = message.warning("Refreshing pipelines", 0);
