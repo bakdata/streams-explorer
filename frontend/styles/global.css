@@ -40,17 +40,29 @@ body {
   min-height: 100vh;
 }
 
-.ant-menu,
-.ant-layout-header {
-  background: #383838 !important;
+.layout {
+  background: transparent;
 }
 
 .header {
   position: fixed;
-  z-index: 1;
+  z-index: 2;
   width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 0 70px;
+  background: #383838;
+  color: rgb(255 255 255 / 65%);
 }
 
-.ant-menu-dark.ant-menu-horizontal > .ant-menu-item:hover {
-  background-color: transparent !important;
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  margin-left: auto;
+}
+
+.metricsRefresh {
+  color: inherit;
 }

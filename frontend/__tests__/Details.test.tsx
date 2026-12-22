@@ -20,33 +20,18 @@ const renderWithClient = (ui: React.ReactElement) => {
 };
 
 describe("display node information", () => {
-  beforeAll(() => {
-    Object.defineProperty(window, "matchMedia", {
-      writable: true,
-      value: vi.fn().mockImplementation((query) => ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: vi.fn(), // Deprecated
-        removeListener: vi.fn(), // Deprecated
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      })),
-    });
-  });
-
   it("should handle node not found error", async () => {
     nock("http://localhost").get("/api/node/1").reply(404, {
       detail: 'Could not find information for node with name "fake-node"',
     });
 
-    const { findByTestId, asFragment } = renderWithClient(
+    const { findByTestId } = renderWithClient(
       <Details nodeId="1" />
     );
 
-    await findByTestId("no-node-info");
-    expect(asFragment()).toMatchSnapshot();
+    expect(await findByTestId("no-node-info")).toHaveTextContent(
+      "No node details available"
+    );
   });
 
   it("should handle connector info", async () => {
@@ -56,27 +41,11 @@ describe("display node information", () => {
       info: [],
     });
 
-    const { findByText, asFragment } = renderWithClient(
+    const { findByText } = renderWithClient(
       <Details nodeId="2" />
     );
 
-    await findByText("connector");
-    expect(asFragment()).toMatchSnapshot();
-  });
-
-  it("should handle connector info", async () => {
-    nock("http://localhost").get("/api/node/2").reply(200, {
-      node_id: "demo-ames-sink",
-      node_type: "connector",
-      info: [],
-    });
-
-    const { findByText, asFragment } = renderWithClient(
-      <Details nodeId="2" />
-    );
-
-    await findByText("connector");
-    expect(asFragment()).toMatchSnapshot();
+    expect(await findByText("connector")).toBeInTheDocument();
   });
 
   it("should handle streams app info", async () => {
@@ -110,14 +79,20 @@ describe("display node information", () => {
           "http://localhost:5601/app/kibana#/discover?_a=(columns:!(_source),query:(language:lucene,query:'kubernetes.labels.app:%20%22atm-fraud-transactionavroproducer%22'))"
         )
       );
-    const { findByText, asFragment, queryByText } = renderWithClient(
+    const { findByText, getByRole, getByText, queryByText } = renderWithClient(
       <Details nodeId="atm-fraud-transactionavroproducer" />
     );
 
     await findByText("streaming-app");
     await waitForElementToBeRemoved(() => queryByText("Loading link..."));
     expect(nockLinking.isDone()).toBeTruthy();
-    expect(asFragment()).toMatchSnapshot();
+    expect(getByRole("link", { name: "Kibana Logs" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("http://localhost:5601/app/kibana")
+    );
+    expect(getByText("Labels")).toBeInTheDocument();
+    expect(getByText("streams-app-0.1.0", { exact: false }))
+      .toBeInTheDocument();
   });
 
   it("should handle topic info", async () => {
@@ -212,12 +187,11 @@ describe("display node information", () => {
     expect(nockSchema2.isDone()).toBeTruthy();
     expect(nockSchema1.isDone()).toBeFalsy();
     const schema2 = getByTestId("schema");
-    expect(schema2).toMatchSnapshot();
+    expect(schema2).toHaveTextContent("Transaction2");
+    expect(schema2).toHaveTextContent("longitude");
 
     fireEvent.mouseOver(getByTestId("schema-version"));
     await waitFor(() => {
-      const menu = getByTestId("schema-version-select");
-      fireEvent.mouseOver(menu);
       const v1 = getByText("v1");
       fireEvent.click(v1);
     });
@@ -230,7 +204,7 @@ describe("display node information", () => {
     await waitFor(() => {
       expect(schema2).not.toBeInTheDocument();
       const schema1 = getByTestId("schema");
-      expect(schema1).toMatchSnapshot();
+      expect(schema1).toHaveTextContent("Transaction1");
     });
   });
 

@@ -24,7 +24,9 @@ interface SearchProps {
 
 const Search = (props: SearchProps) => {
   const router = useRouter();
-  const [width, setWidth] = useState<number>(300);
+  const width = props.nodes?.length
+    ? Math.max(...props.nodes.map((node) => node.label.length)) * 8
+    : 300;
   const [inputValue, setInputValue] = useState<string | undefined>(
     props.focusedNode?.label
   );
@@ -40,14 +42,6 @@ const Search = (props: SearchProps) => {
     }
     setInputValue(props.focusedNode?.label);
   }, [props.focusedNode]);
-
-  // find longest node name and multiply string length by char width 8
-  // doesn't cause long delays as builtin function
-  useEffect(() => {
-    if (props.nodes) {
-      setWidth(Math.max(...props.nodes.map((node) => node.label.length)) * 8);
-    }
-  }, [props.nodes]);
 
   const pushRouteFocusNode = (nodeId: string) => {
     const pipeline = router.query.pipeline;
@@ -67,38 +61,34 @@ const Search = (props: SearchProps) => {
       allowClear={true}
       defaultActiveFirstOption={true}
       listHeight={512}
-      dropdownStyle={{
-        minWidth: ICON_SIZE + width,
+      styles={{ popup: { root: { minWidth: ICON_SIZE + width + 40 } } }}
+      showSearch={{
+        filterOption: (inputValue, option) =>
+          [option?.value, option?.label].some((text) =>
+            text?.toUpperCase().includes(inputValue.toUpperCase())
+          ),
       }}
-      filterOption={(inputValue, option) =>
-        option?.value.toUpperCase().indexOf(inputValue.toUpperCase()) !== -1}
+      options={props.nodes?.map((node) => ({
+        value: node.id,
+        label: node.label,
+        node,
+      }))}
+      optionRender={({ data: { node } }) => (
+        <Space data-testid="node-option">
+          <NodeIcon nodeType={node.node_type} />
+          {node.label}
+        </Space>
+      )}
       value={inputValue}
       onChange={(val) => setInputValue(val)}
-      onSelect={(nodeId, option) => {
-        const node = option.node as Node;
-        if (node) {
-          selectedFromDropdown.current = true;
-          props.setFocusedNode(node);
-          props.setDetailNode(node);
-          setInputValue(nodeId);
-        }
+      onSelect={(nodeId: string, { node }) => {
+        selectedFromDropdown.current = true;
+        props.setFocusedNode(node);
+        props.setDetailNode(node);
+        setInputValue(nodeId);
         pushRouteFocusNode(nodeId);
       }}
-    >
-      {props.nodes?.map((node) => (
-        <AutoComplete.Option
-          data-testid="node-option"
-          value={node.id}
-          key={node.id}
-          node={node}
-        >
-          <Space direction="horizontal">
-            <NodeIcon nodeType={node.node_type} />
-            {node.label}
-          </Space>
-        </AutoComplete.Option>
-      ))}
-    </AutoComplete>
+    />
   );
 };
 

@@ -18,9 +18,8 @@ const DetailsCard = ({ node }: DetailsCardProps) => {
         title={node
           ? `${node.label} - Details`
           : "Click on Node  to see Details"}
-        bodyStyle={{}}
         style={{ width: width }}
-        headStyle={{ backgroundColor: "#383838", color: "white" }}
+        styles={{ header: { backgroundColor: "#383838", color: "white" } }}
       >
         {node ? <Details nodeId={node.id} /> : null}
       </Card>

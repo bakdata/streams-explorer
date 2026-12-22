@@ -38,7 +38,7 @@ const Settings = ({ animate, setAnimate }: SettingsProps) => {
       </Tooltip>
       <Modal
         title="Settings"
-        visible={visible}
+        open={visible}
         footer={null}
         onCancel={() => setVisible(false)}
       >

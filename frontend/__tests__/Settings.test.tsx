@@ -17,22 +17,6 @@ const TestSettings = () => {
 };
 
 describe("Settings", () => {
-  beforeAll(() => {
-    Object.defineProperty(window, "matchMedia", {
-      writable: true,
-      value: vi.fn().mockImplementation((query) => ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: vi.fn(), // Deprecated
-        removeListener: vi.fn(), // Deprecated
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      })),
-    });
-  });
-
   describe("should set state", () => {
     it("animate enabled by default", async () => {
       const { getByTestId, findByTestId } = render(<TestSettings />);

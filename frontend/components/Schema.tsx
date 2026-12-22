@@ -1,7 +1,7 @@
 import { DownOutlined } from "@ant-design/icons";
-import { Alert, Button, Dropdown, Menu, Space, Spin } from "antd";
+import ReactJson from "@microlink/react-json-view";
+import { Alert, Button, Dropdown, MenuProps, Space, Spin } from "antd";
 import React, { useEffect, useState } from "react";
-import ReactJson from "react-json-view";
 import {
   useGetNodeSchemaApiNodeNodeIdSchemaVersionGet,
   useGetNodeSchemaVersionsApiNodeNodeIdSchemaGet,
@@ -20,18 +20,13 @@ const Schema = ({ nodeId }: SchemaProps) => {
     error: versionsError,
   } = useGetNodeSchemaVersionsApiNodeNodeIdSchemaGet(nodeId);
 
-  const menu = (
-    <Menu
-      data-testid="schema-version-select"
-      onClick={(e: any) => {
-        setSchemaVersion(e.key);
-      }}
-    >
-      {versions?.map((version: number) => (
-        <Menu.Item key={version}>v{version}</Menu.Item>
-      ))}
-    </Menu>
-  );
+  const menu: MenuProps = {
+    items: versions?.map((version) => ({
+      key: version,
+      label: `v${version}`,
+    })),
+    onClick: ({ key }) => setSchemaVersion(Number(key)),
+  };
 
   const {
     data: schema,
@@ -59,7 +54,7 @@ const Schema = ({ nodeId }: SchemaProps) => {
   if (schemaLoading || versionsLoading) {
     return (
       <div className={style.loadingSpinnerContainer}>
-        <Spin tip="Loading schema..." />
+        <Spin description="Loading schema..." />
       </div>
     );
   }
@@ -68,7 +63,7 @@ const Schema = ({ nodeId }: SchemaProps) => {
     return (
       <Alert
         data-testid="no-schema-versions"
-        message="No schema available"
+        title="No schema available"
         type="warning"
         style={{ width: "14em", textAlign: "center" }}
       />
@@ -78,15 +73,15 @@ const Schema = ({ nodeId }: SchemaProps) => {
     return (
       <Alert
         data-testid="no-schema"
-        message="Error loading schema"
+        title="Error loading schema"
         type="error"
       />
     );
   }
   if (schemaVersion && schema) {
     return (
-      <Space direction="vertical">
-        <Dropdown overlay={menu} disabled={versions.length < 2}>
+      <Space orientation="vertical">
+        <Dropdown menu={menu} disabled={versions.length < 2}>
           <Button data-testid="schema-version">
             v{schemaVersion} <DownOutlined />
           </Button>
