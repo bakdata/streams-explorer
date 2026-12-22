@@ -11,14 +11,14 @@ classifiers = [
   "Programming Language :: Python",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.15",
   "Topic :: Software Development :: Libraries :: Python Modules",
   "Topic :: Software Development :: Libraries",
   "Topic :: Software Development",
   "Intended Audience :: Developers",
   "Typing :: Typed",
 ]
-requires-python = ">=3.12,<4"
+requires-python = ">=3.15,<4"
 dependencies = [
   "loguru>=0.8,<0.9",
   "networkx>=3.7,<4",
@@ -68,7 +68,6 @@ asyncio_default_fixture_loop_scope = "function"
 [tool.ruff]
 output-format = "grouped"
 show-fixes = true
-target-version = "py312"
 
 [tool.ruff.lint]
 select = [
