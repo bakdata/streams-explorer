@@ -74,6 +74,20 @@ jobs:
       - name: Test
         run: npm run test:ci
 
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Smoke test
+        run: npm run test:e2e
+
+      - name: Upload traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-traces
+          path: frontend/test-results
+          if-no-files-found: ignore
+
   docker:
     name: Docker
     needs: [lint, backend, frontend]
