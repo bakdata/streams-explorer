@@ -10,10 +10,10 @@ from lightkube.config.models import Cluster, User
 from pytest_mock import MockerFixture
 
 from streams_explorer.core.services import kubernetes as kubernetes_module
-from streams_explorer.core.services.kubernetes import Kubernetes
+from streams_explorer.core.services.kubernetes import Event, K8sEvent, Kubernetes
 from streams_explorer.core.services.metric_providers import MetricProvider
 from streams_explorer.defaultlinker import DefaultLinker
-from streams_explorer.models.k8s import K8sReason
+from streams_explorer.models.k8s import K8sDeploymentUpdateType, K8sReason
 from streams_explorer.streams_explorer import StreamsExplorer
 from tests.utils import get_streaming_app_deployment
 
@@ -207,5 +207,19 @@ async def test_events_update_state(
     ]
 
     await watch()
+
+    assert explorer.applications[f"{NAMESPACE}/app1"].state is K8sReason.STARTED
+
+
+@pytest.mark.asyncio
+async def test_deployment_update_keeps_state(explorer: StreamsExplorer):
+    app = get_streaming_app_deployment("app1", namespace=NAMESPACE)
+    await explorer.handle_deployment_update(
+        {"type": K8sDeploymentUpdateType.ADDED, "object": app}
+    )
+    await explorer.handle_event(K8sEvent(Event.from_dict(pod_event("Started"))))
+    await explorer.handle_deployment_update(
+        {"type": K8sDeploymentUpdateType.MODIFIED, "object": app}
+    )
 
     assert explorer.applications[f"{NAMESPACE}/app1"].state is K8sReason.STARTED
