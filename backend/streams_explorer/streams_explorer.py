@@ -211,6 +211,8 @@ class StreamsExplorer:
 
     async def __add_app(self, app: K8sApp) -> None:
         if app.is_streams_app():
+            if previous := self.applications.get(app.id):
+                app.state = previous.state
             self.applications[app.id] = app
             self.modified = True
             extractor_container.on_streaming_app_add(app.config)
