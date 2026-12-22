@@ -31,7 +31,7 @@ jobs:
           install_args: "hk dprint jactionlint pkl shellcheck"
 
       - name: Install frontend dependencies
-        run: mise -C frontend install && mise -C frontend x --no-deps -- npm ci
+        run: mise -C frontend install node && mise -C frontend x --no-deps -- npm ci
 
       - name: hk check
         run: hk check --all --no-fail-fast --github-annotations
