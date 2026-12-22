@@ -1,12 +1,16 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { mockApi, nodes, position } from "./api";
+import { mockApi, nodes } from "./api";
+
+const card = (page: Page, label: string) =>
+  page.getByTestId("graph-node").filter({
+    has: page.getByText(label, { exact: true }),
+  });
 
 test("shows details of a clicked node", async ({ page }) => {
   await mockApi(page);
   await page.goto("/");
-  await expect(page.locator("canvas")).toBeVisible();
-
-  await page.mouse.click(position(nodes.app).x, position(nodes.app).y);
+  await card(page, "app").click();
 
   await expect(page.getByText("app - Details")).toBeVisible();
   await expect(page.getByText("Partitions")).toBeVisible();
@@ -48,16 +52,39 @@ test("finds a node through the search", async ({ page }) => {
 test("updates the graph when an app fails", async ({ page }) => {
   const { sockets } = await mockApi(page);
   await page.goto("/");
-  const canvas = page.locator("canvas");
-  await expect(canvas).toBeVisible();
   await expect.poll(() => sockets.length).toBeGreaterThan(0);
 
-  const icon = page.waitForResponse("**/state-error.svg");
   for (const socket of sockets) {
     socket.send(
       JSON.stringify({ id: nodes.app.id, state: "Failed", replicas: [0, 1] })
     );
   }
 
-  expect((await icon).ok()).toBe(true);
+  await expect(card(page, "app")).toHaveAttribute("data-status", "failed");
+});
+
+test("shows the full name of a node in the overview", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/");
+  await expect(card(page, "app")).toBeVisible();
+  const { x, y } = (await card(page, "app").boundingBox())!;
+
+  await page.mouse.move(x + 20, y + 20);
+  await page.mouse.wheel(0, 1500);
+  await expect(card(page, "app")).toHaveCount(0);
+  await page.mouse.move(x + 21, y + 20);
+  await expect(page.getByTestId("graph-tooltip")).toContainText("app");
+
+  await page.mouse.click(x + 21, y + 20);
+  await expect(page.getByText("app - Details")).toBeVisible();
+});
+
+test("keeps the graph visible with a dark system theme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await mockApi(page);
+  await page.goto("/");
+
+  await expect(card(page, "app")).toBeVisible();
+  await expect(page.getByTestId("graph-canvas").locator("~ .react-flow"))
+    .toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 });

@@ -20,6 +20,6 @@ export default defineConfig({
     environmentOptions: { jsdom: { url: "http://localhost/" } },
     setupFiles: ["./vitest.setup.ts"],
     css: { modules: { classNameStrategy: "non-scoped" } },
-    include: ["__tests__/**/*.test.tsx"],
+    include: ["__tests__/**/*.test.{ts,tsx}"],
   },
 });

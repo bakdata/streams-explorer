@@ -1,173 +1,72 @@
-import G6, { Graph, GraphData, IEdge, IG6GraphEvent, INode } from "@antv/g6";
+import type { Viewport } from "@xyflow/react";
+import {
+  ReactFlow,
+  ReactFlowProvider,
+  useOnViewportChange,
+  useReactFlow,
+} from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
 import { message } from "antd";
-import { millify } from "millify";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { Graph as Data, Metric } from "../../lib/api/model";
-import { graphConfig as config } from "./config";
-import Node from "./Node";
-import "./GenericNode";
-import "./TopicNode";
-import "./AppNode";
-import "./DashedEdge";
+import type { MouseEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { Graph, Metric } from "../../lib/api/model";
+import style from "./graph.module.css";
+import type { Hover } from "./GraphRenderer";
+import { CARD_ZOOM, GraphRenderer } from "./GraphRenderer";
+import type { Bounds, GraphModel } from "./model";
+import { buildModel, formatMetrics, getActiveEdges, getBounds } from "./model";
+import type Node from "./Node";
+import type { CardNode } from "./NodeCard";
+import NodeCard, { Metrics } from "./NodeCard";
+import { lightTheme } from "./theme";
+import { useAppStatuses } from "./useAppStatuses";
+
+const nodeTypes = { card: NodeCard };
+const MIN_ZOOM = 0.01;
+const CELL_WIDTH = 600;
+const CELL_HEIGHT = 400;
+const PADDING = 40;
+const LABEL_SPACE = 160;
+const DETAILS_HEIGHT = 150;
+const NO_EDGES: ReadonlySet<string> = new Set();
 
 interface GraphVisualizationProps {
-  data: Data | GraphData;
+  data: Graph;
   metrics: Metric[] | null;
-  refetchMetrics: Function;
-  onClickNode: Function;
+  onClickNode: (node: Node) => void;
   width: number;
   height: number;
   focusedNode: Node | undefined;
   animate: boolean;
 }
 
-interface AppState {
-  id: string;
-  state: string;
-  replicas: number[];
+function measureText(text: string, font: string) {
+  measureText.context ??= document.createElement("canvas").getContext("2d")!;
+  measureText.context.font = font;
+  return measureText.context.measureText(text).width;
 }
+measureText.context = undefined as CanvasRenderingContext2D | undefined;
 
-function createNodeFromGraphNode(graphNode: INode): Node {
+function getOverview(model: GraphModel, width: number, height: number) {
+  const { x1, y1, x2, y2 } = getBounds(model.nodes);
+  const hasLabels = new Set(model.nodes.flatMap((n) => n.pipelines)).size > 1;
+  const paddingX = hasLabels ? LABEL_SPACE : PADDING;
+  const zoom = Math.max(
+    MIN_ZOOM,
+    Math.min(
+      1,
+      (width - 2 * paddingX) / (x2 - x1),
+      (height - DETAILS_HEIGHT - 2 * PADDING) / (y2 - y1)
+    )
+  );
   return {
-    id: graphNode.getID(),
-    label: graphNode.getModel().label as string,
+    x: width / 2 - ((x1 + x2) / 2) * zoom,
+    y: (height - DETAILS_HEIGHT) / 2 - ((y1 + y2) / 2) * zoom,
+    zoom,
   };
 }
 
-function formatNumber(num: number): string {
-  return num < 1e6 ? num.toLocaleString("en") : millify(num);
-}
-
-function setEdgeActivity(
-  graph: Graph,
-  edges: IEdge | IEdge[],
-  active: boolean
-): void {
-  edges = edges instanceof Array ? edges : [edges];
-  edges.forEach((edge: IEdge) => {
-    graph.updateItem(edge, {
-      type: active ? "line-dash" : "cubic-horizontal",
-    });
-  });
-}
-
-export function updateNodeMetrics(
-  graph: Graph,
-  metrics: Metric[],
-  animate: boolean
-) {
-  let unavailableStreamingApps: INode[] = [];
-  metrics.forEach((metric) => {
-    let metricsString: string = [
-      `${
-        typeof metric.topic_size === "number"
-          ? `SIZE ${formatNumber(metric.topic_size)}`
-          : ""
-      }`,
-      `${
-        typeof metric.messages_in === "number"
-          ? `IN ${formatNumber(metric.messages_in)}/s`
-          : ""
-      }`,
-      `${
-        typeof metric.messages_out === "number"
-          ? `OUT ${formatNumber(metric.messages_out)}/s`
-          : ""
-      }`,
-      `${
-        typeof metric.replicas === "number"
-          ? `REPLICAS ${
-            typeof metric.replicas_available === "number"
-              ? `${metric.replicas_available}/`
-              : ""
-          }${metric.replicas}`
-          : ""
-      }`,
-      `${
-        typeof metric.connector_tasks === "number"
-          ? `TASKS ${metric.connector_tasks}`
-          : ""
-      }`,
-      `${
-        typeof metric.consumer_lag === "number"
-          ? `LAG ${formatNumber(metric.consumer_lag)}`
-          : ""
-      }`,
-      `${
-        typeof metric.consumer_read_rate === "number"
-          ? `READ ${formatNumber(metric.consumer_read_rate)}/s`
-          : ""
-      }`,
-    ]
-      .filter(Boolean)
-      .join("  ");
-
-    let node = graph.findById(metric.node_id) as INode;
-    if (node) {
-      graph.updateItem(node, {
-        metric: metricsString,
-      });
-
-      if (animate) {
-        // update edge animation
-        const nodeType = node.getModel().node_type;
-        if (nodeType === "topic" || nodeType === "error-topic") {
-          setEdgeActivity(graph, node.getInEdges(), !!metric.messages_in);
-          node.getOutEdges().forEach((edge: IEdge) => {
-            setEdgeActivity(graph, edge, !!metric.messages_out);
-          });
-        } else if (metric.replicas === 0) {
-          unavailableStreamingApps.push(node);
-        } else if (
-          nodeType === "streaming-app"
-          && metric.consumer_read_rate === 0
-        ) {
-          // do not animate incoming edges on streaming apps with read rate 0
-          setEdgeActivity(graph, node.getInEdges(), false);
-        } else if (nodeType === "connector") {
-          // animate edges on connector nodes if read rate and running tasks is not 0
-          const active: boolean = !(
-            !metric.consumer_read_rate || metric.connector_tasks === 0
-          );
-          setEdgeActivity(graph, node.getEdges(), active);
-        }
-      }
-    }
-  });
-
-  // do not animate edges on streaming apps with 0 replicas
-  unavailableStreamingApps.forEach((node: INode) => {
-    setEdgeActivity(graph, node.getEdges(), false);
-  });
-}
-
-const nodeError = (node: Node) => {
-  message.error(`Node "${node.id}" doesn't exist`, 5);
-};
-
-function setFocusedNode(graph: Graph, focusedNode: Node) {
-  const node = graph.findById(focusedNode.id) as INode;
-  if (!node) {
-    return nodeError(focusedNode);
-  }
-
-  if (graph.getZoom() < 1) {
-    graph.zoomTo(1);
-  }
-
-  graph.focusItem(node, true, {
-    easing: "easeCubic",
-    duration: 1500,
-  });
-}
-
-const GraphVisualization = ({
+const Flow = ({
   data,
   metrics,
   onClickNode,
@@ -176,164 +75,186 @@ const GraphVisualization = ({
   focusedNode,
   animate,
 }: GraphVisualizationProps) => {
-  const ws = useMemo(() => {
-    const { protocol, host } = window.location;
-    return new WebSocket(
-      `${protocol === "https:" ? "wss:" : "ws:"}//${host}/api/graph/ws`
+  const still = useRef<HTMLCanvasElement>(null);
+  const motion = useRef<HTMLCanvasElement>(null);
+  const renderer = useRef<GraphRenderer>(null);
+  const { setCenter, setViewport, getViewport, getZoom } = useReactFlow();
+  const [cells, setCells] = useState("");
+  const [selected, setSelected] = useState<string>();
+  const [tooltip, setTooltip] = useState<Hover & { x: number; y: number }>();
+  const statuses = useAppStatuses();
+  const model = useMemo(() => buildModel(data, measureText), [data]);
+  const metricsById = useMemo(
+    () => new Map(metrics?.map((metric) => [metric.node_id, metric])),
+    [metrics]
+  );
+  const activeEdges = useMemo(
+    () => animate && metrics ? getActiveEdges(model, metrics) : NO_EDGES,
+    [model, metrics, animate]
+  );
+
+  const updateView = useCallback(({ x, y, zoom }: Viewport) => {
+    renderer.current?.setView({ x, y, zoom });
+    setCells(
+      zoom < CARD_ZOOM ? "" : [
+        Math.floor(-x / zoom / CELL_WIDTH) - 1,
+        Math.floor(-y / zoom / CELL_HEIGHT) - 1,
+        Math.ceil((width - x) / zoom / CELL_WIDTH) + 1,
+        Math.ceil((height - y) / zoom / CELL_HEIGHT) + 1,
+      ].join()
     );
-  }, []);
-  const ref = useRef<HTMLDivElement>(null);
-
-  const [graph, setGraph] = useState<Graph>();
-  if (graph) {
-    graph.changeSize(width, height);
-  }
+  }, [width, height]);
+  useOnViewportChange({ onChange: updateView });
 
   useEffect(() => {
-    if (graph && focusedNode) {
-      setFocusedNode(graph, focusedNode);
+    renderer.current = new GraphRenderer(
+      still.current!,
+      motion.current!,
+      model,
+      lightTheme
+    );
+    return () => renderer.current!.destroy();
+  }, [model]);
+  useEffect(() => updateView(getViewport()), [model, updateView, getViewport]);
+  useEffect(() => renderer.current!.setSize(width, height), [
+    model,
+    width,
+    height,
+  ]);
+  useEffect(() => renderer.current!.setStatuses(statuses), [model, statuses]);
+  useEffect(() => renderer.current!.setActiveEdges(activeEdges), [
+    model,
+    activeEdges,
+  ]);
+
+  useEffect(() => {
+    if (model.nodes.length > 0) {
+      setViewport(getOverview(model, width, height));
     }
-  }, [graph, focusedNode]);
-
-  useEffect(() => {
-    if (graph && !animate) {
-      // disable all edge animations
-      graph.getEdges().forEach((edge) => setEdgeActivity(graph, edge, false));
-    }
-  }, [animate]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (graph && metrics) {
-      updateNodeMetrics(graph, metrics, animate);
-    }
-  }, [graph, metrics, animate]);
-
-  const mouseEnterCallback = useCallback(
-    (e: IG6GraphEvent) => {
-      const node = e.item as INode;
-      graph?.setItemState(node, "hover", true);
-    },
-    [graph]
-  );
-
-  const mouseLeaveCallback = useCallback(
-    (e: IG6GraphEvent) => {
-      const node = e.item as INode;
-      graph?.setItemState(node, "hover", false);
-    },
-    [graph]
-  );
-
-  const clickCallback = useCallback(
-    (e: IG6GraphEvent) => {
-      const clickNodes = graph?.findAllByState("node", "click");
-      clickNodes?.forEach((cn) => {
-        graph?.setItemState(cn, "click", false);
-      });
-      const node = e.item as INode;
-      graph?.setItemState(node, "click", true);
-    },
-    [graph]
-  );
-
-  const touchCallback = useCallback(
-    (e: IG6GraphEvent) => {
-      const node = createNodeFromGraphNode(e.item as INode);
-      onClickNode(node);
-    },
-    [onClickNode]
-  );
-
-  const selectCallback = useCallback(
-    (e: IG6GraphEvent) => {
-      if (e.target && e.target.get("type") === "node") {
-        let nodeId: string = e.target.get("id");
-        const graphNode = graph?.findById(nodeId);
-        if (graphNode) {
-          const node = createNodeFromGraphNode(graphNode as INode);
-          onClickNode(node);
-        }
-      }
-    },
-    [graph, onClickNode]
-  );
-
-  // register callbacks
-  graph?.on("node:mouseenter", mouseEnterCallback);
-  graph?.on("node:mouseleave", mouseLeaveCallback);
-  graph?.on("node:click", clickCallback);
-  graph?.on("node:touchstart", touchCallback);
-  graph?.on("nodeselectchange", selectCallback);
-
-  if (graph) {
-    ws.onmessage = function(event) {
-      try {
-        const data = JSON.parse(event.data) as AppState;
-        const node = graph.findById(data.id) as INode;
-        if (node) {
-          if (data.state === "Failed" || data.state === "BackOff") {
-            graph.updateItem(node, {
-              style: {
-                stroke: "#ff2825",
-                fill: "#ff2825",
-              },
-              stateIcon: {
-                img: "state-error.svg",
-              },
-            });
-          } else if (!data.replicas[0]) {
-            graph.updateItem(node, {
-              style: {
-                stroke: "#9f9f9f",
-                fill: "#000",
-              },
-              stateIcon: {
-                img: "state-paused.svg",
-              },
-            });
-          } else {
-            graph.updateItem(node, {
-              style: {
-                stroke: "#52c41a",
-                fill: "#52c41a",
-              },
-              stateIcon: {
-                img: "state-running.svg",
-              },
-            });
-          }
-        }
-      } catch {}
-    };
-  }
-
-  useEffect(() => {
-    if (graph) graph.destroy();
-    config.container = ref.current as HTMLDivElement;
-    const currentGraph = new G6.Graph(config);
-    let nodes = data["nodes"];
-
-    nodes?.forEach((node: any) => {
-      switch (node.node_type) {
-        case "topic":
-        case "error-topic":
-          node.type = "TopicNode";
-          break;
-
-        case "streaming-app":
-          node.type = "AppNode";
-          break;
-      }
-    });
-
-    currentGraph.data(data as GraphData);
-    currentGraph.render();
-
-    setGraph(currentGraph);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
+  }, [model, setViewport]);
 
-  return <div ref={ref}></div>;
+  useEffect(() => {
+    if (!focusedNode) return;
+    const node = model.byId.get(focusedNode.id);
+    if (!node) {
+      message.error(`Node "${focusedNode.id}" doesn't exist`, 5);
+      return;
+    }
+    setSelected(node.id);
+    setCenter(node.x, node.y, { zoom: Math.max(getZoom(), 1), duration: 800 });
+  }, [model, focusedNode, setCenter, getZoom]);
+
+  const cards = useMemo(() => {
+    if (!cells) return [];
+    const [x1, y1, x2, y2] = cells.split(",").map(Number);
+    const area: Bounds = {
+      x1: x1 * CELL_WIDTH,
+      y1: y1 * CELL_HEIGHT,
+      x2: x2 * CELL_WIDTH,
+      y2: y2 * CELL_HEIGHT,
+    };
+    return model.nodes
+      .filter(({ x, y }) =>
+        x > area.x1 && x < area.x2 && y > area.y1 && y < area.y2
+      )
+      .map((node): CardNode => ({
+        id: node.id,
+        type: "card",
+        position: { x: node.x, y: node.y },
+        width: node.width,
+        height: node.height,
+        selected: node.id === selected,
+        data: {
+          node,
+          status: statuses.get(node.id),
+          metrics: formatMetrics(metricsById.get(node.id)),
+        },
+      }));
+  }, [model, cells, statuses, metricsById, selected]);
+
+  const hitTest = (event: MouseEvent<HTMLDivElement>) => {
+    const { left, top } = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - left;
+    const y = event.clientY - top;
+    return { ...renderer.current!.hitTest(x, y), x, y };
+  };
+
+  const select = (node: Node) => {
+    setSelected(node.id);
+    onClickNode({ id: node.id, label: node.label });
+  };
+
+  const hovered = tooltip?.node;
+  const hoveredStatus = hovered && statuses.get(hovered.id);
+
+  return (
+    <div
+      className={style.graph}
+      style={{ width, height }}
+      onMouseMove={(event) => {
+        const hover = hitTest(event);
+        renderer.current!.setHover(hover);
+        setTooltip(hover.node && hover);
+        event.currentTarget.style.cursor = hover.node ? "pointer" : "";
+      }}
+      onMouseLeave={() => {
+        renderer.current!.setHover({});
+        setTooltip(undefined);
+      }}
+      onClick={(event) => {
+        const { node } = hitTest(event);
+        if (node) select(node);
+      }}
+    >
+      <canvas ref={still} className={style.canvas} data-testid="graph-canvas" />
+      <canvas ref={motion} className={style.canvas} />
+      <ReactFlow
+        forceColorMode="light"
+        nodes={cards}
+        nodeTypes={nodeTypes}
+        nodeOrigin={[0.5, 0.5]}
+        minZoom={MIN_ZOOM}
+        maxZoom={3}
+        nodesDraggable={false}
+        nodesConnectable={false}
+        onNodeClick={(_, card) => select(card.data.node)}
+      />
+      {hovered && (
+        <div
+          className={style.tooltip}
+          data-testid="graph-tooltip"
+          style={{
+            left: Math.min(tooltip.x + 14, width - 340),
+            top: tooltip.y + 16,
+          }}
+        >
+          <img src={`${hovered.type}.svg`} alt="" />
+          <div>
+            <div className={style.name}>{hovered.label}</div>
+            <div className={style.metrics}>
+              {hovered.pipelines.join(", ")}
+              {hoveredStatus && hoveredStatus !== "running" && (
+                <span className={style[hoveredStatus]}>
+                  {hovered.pipelines.length > 0 && " · "}
+                  {hoveredStatus}
+                </span>
+              )}
+              <div>
+                <Metrics metrics={formatMetrics(metricsById.get(hovered.id))} />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 };
+
+const GraphVisualization = (props: GraphVisualizationProps) => (
+  <ReactFlowProvider>
+    <Flow {...props} />
+  </ReactFlowProvider>
+);
 
 export default GraphVisualization;
