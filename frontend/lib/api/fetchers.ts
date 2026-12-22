@@ -29,13 +29,8 @@ import type {
   Pipelines
 } from './model';
 
-import { customInstance } from './mutator';
-import type { ErrorType } from './mutator';
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
-
+import { customInstance } from '../mutator';
+import type { ErrorType } from '../mutator';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 

@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`display node information should handle connector info 1`] = `
+exports[`display node information > should handle connector info 1`] = `
 <DocumentFragment>
   <div
     class="ant-descriptions ant-descriptions-small ant-descriptions-bordered"
@@ -37,7 +37,7 @@ exports[`display node information should handle connector info 1`] = `
 </DocumentFragment>
 `;
 
-exports[`display node information should handle connector info 2`] = `
+exports[`display node information > should handle connector info 2`] = `
 <DocumentFragment>
   <div
     class="ant-descriptions ant-descriptions-small ant-descriptions-bordered"
@@ -74,7 +74,7 @@ exports[`display node information should handle connector info 2`] = `
 </DocumentFragment>
 `;
 
-exports[`display node information should handle node not found error 1`] = `
+exports[`display node information > should handle node not found error 1`] = `
 <DocumentFragment>
   <div
     class="ant-alert ant-alert-warning ant-alert-no-icon"
@@ -98,7 +98,7 @@ exports[`display node information should handle node not found error 1`] = `
 </DocumentFragment>
 `;
 
-exports[`display node information should handle streams app info 1`] = `
+exports[`display node information > should handle streams app info 1`] = `
 <DocumentFragment>
   <div
     class="ant-descriptions ant-descriptions-small ant-descriptions-bordered"
@@ -301,12 +301,12 @@ exports[`display node information should handle streams app info 1`] = `
                             >
                               <div
                                 class="variable-row"
-                                style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                               >
                                 <span>
                                   <span
                                     class="object-key"
-                                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                   >
                                     <span
                                       style="vertical-align: top;"
@@ -374,12 +374,12 @@ exports[`display node information should handle streams app info 1`] = `
                               </div>
                               <div
                                 class="variable-row"
-                                style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                               >
                                 <span>
                                   <span
                                     class="object-key"
-                                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                   >
                                     <span
                                       style="vertical-align: top;"
@@ -447,12 +447,12 @@ exports[`display node information should handle streams app info 1`] = `
                               </div>
                               <div
                                 class="variable-row"
-                                style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                               >
                                 <span>
                                   <span
                                     class="object-key"
-                                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                   >
                                     <span
                                       style="vertical-align: top;"
@@ -520,12 +520,12 @@ exports[`display node information should handle streams app info 1`] = `
                               </div>
                               <div
                                 class="variable-row"
-                                style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                               >
                                 <span>
                                   <span
                                     class="object-key"
-                                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                   >
                                     <span
                                       style="vertical-align: top;"
@@ -593,12 +593,12 @@ exports[`display node information should handle streams app info 1`] = `
                               </div>
                               <div
                                 class="variable-row"
-                                style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                               >
                                 <span>
                                   <span
                                     class="object-key"
-                                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                   >
                                     <span
                                       style="vertical-align: top;"
@@ -690,7 +690,7 @@ exports[`display node information should handle streams app info 1`] = `
 </DocumentFragment>
 `;
 
-exports[`display node information should handle topic info 1`] = `
+exports[`display node information > should handle topic info 1`] = `
 <div
   class="jsonDetail"
   data-testid="schema"
@@ -786,12 +786,12 @@ exports[`display node information should handle topic info 1`] = `
             >
               <div
                 class="variable-row"
-                style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
               >
                 <span>
                   <span
                     class="object-key"
-                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                   >
                     <span
                       style="vertical-align: top;"
@@ -861,12 +861,12 @@ exports[`display node information should handle topic info 1`] = `
               </div>
               <div
                 class="variable-row"
-                style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
               >
                 <span>
                   <span
                     class="object-key"
-                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                   >
                     <span
                       style="vertical-align: top;"
@@ -936,12 +936,12 @@ exports[`display node information should handle topic info 1`] = `
               </div>
               <div
                 class="variable-row"
-                style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
               >
                 <span>
                   <span
                     class="object-key"
-                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                   >
                     <span
                       style="vertical-align: top;"
@@ -1011,7 +1011,7 @@ exports[`display node information should handle topic info 1`] = `
               </div>
               <div
                 class="object-key-val"
-                style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
               >
                 <span>
                   <span
@@ -1036,7 +1036,7 @@ exports[`display node information should handle topic info 1`] = `
                       </span>
                     </div>
                     <span
-                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                     >
                       <span
                         class="object-key"
@@ -1116,7 +1116,7 @@ exports[`display node information should handle topic info 1`] = `
                   >
                     <div
                       class="object-key-val"
-                      style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                      style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                     >
                       <span>
                         <span
@@ -1141,7 +1141,7 @@ exports[`display node information should handle topic info 1`] = `
                             </span>
                           </div>
                           <span
-                            style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                            style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                           >
                             <span
                               class="array-key"
@@ -1209,12 +1209,12 @@ exports[`display node information should handle topic info 1`] = `
                         >
                           <div
                             class="variable-row"
-                            style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                            style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                           >
                             <span>
                               <span
                                 class="object-key"
-                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                               >
                                 <span
                                   style="vertical-align: top;"
@@ -1284,7 +1284,7 @@ exports[`display node information should handle topic info 1`] = `
                           </div>
                           <div
                             class="object-key-val"
-                            style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                            style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                           >
                             <span>
                               <span
@@ -1309,7 +1309,7 @@ exports[`display node information should handle topic info 1`] = `
                                   </span>
                                 </div>
                                 <span
-                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                 >
                                   <span
                                     class="object-key"
@@ -1389,12 +1389,12 @@ exports[`display node information should handle topic info 1`] = `
                               >
                                 <div
                                   class="variable-row"
-                                  style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                  style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                 >
                                   <span>
                                     <span
                                       class="object-key"
-                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                     >
                                       <span
                                         style="vertical-align: top;"
@@ -1464,12 +1464,12 @@ exports[`display node information should handle topic info 1`] = `
                                 </div>
                                 <div
                                   class="variable-row"
-                                  style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                  style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                 >
                                   <span>
                                     <span
                                       class="object-key"
-                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                     >
                                       <span
                                         style="vertical-align: top;"
@@ -1563,7 +1563,7 @@ exports[`display node information should handle topic info 1`] = `
                     </div>
                     <div
                       class="object-key-val"
-                      style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                      style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                     >
                       <span>
                         <span
@@ -1588,7 +1588,7 @@ exports[`display node information should handle topic info 1`] = `
                             </span>
                           </div>
                           <span
-                            style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                            style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                           >
                             <span
                               class="array-key"
@@ -1656,12 +1656,12 @@ exports[`display node information should handle topic info 1`] = `
                         >
                           <div
                             class="variable-row"
-                            style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                            style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                           >
                             <span>
                               <span
                                 class="object-key"
-                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                               >
                                 <span
                                   style="vertical-align: top;"
@@ -1731,7 +1731,7 @@ exports[`display node information should handle topic info 1`] = `
                           </div>
                           <div
                             class="object-key-val"
-                            style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                            style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                           >
                             <span>
                               <span
@@ -1756,7 +1756,7 @@ exports[`display node information should handle topic info 1`] = `
                                   </span>
                                 </div>
                                 <span
-                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                 >
                                   <span
                                     class="object-key"
@@ -1836,12 +1836,12 @@ exports[`display node information should handle topic info 1`] = `
                               >
                                 <div
                                   class="variable-row"
-                                  style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                  style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                 >
                                   <span>
                                     <span
                                       class="object-key"
-                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                     >
                                       <span
                                         style="vertical-align: top;"
@@ -1911,12 +1911,12 @@ exports[`display node information should handle topic info 1`] = `
                                 </div>
                                 <div
                                   class="variable-row"
-                                  style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                  style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                 >
                                   <span>
                                     <span
                                       class="object-key"
-                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                     >
                                       <span
                                         style="vertical-align: top;"
@@ -2010,7 +2010,7 @@ exports[`display node information should handle topic info 1`] = `
                     </div>
                     <div
                       class="object-key-val"
-                      style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                      style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                     >
                       <span>
                         <span
@@ -2035,7 +2035,7 @@ exports[`display node information should handle topic info 1`] = `
                             </span>
                           </div>
                           <span
-                            style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                            style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                           >
                             <span
                               class="array-key"
@@ -2103,12 +2103,12 @@ exports[`display node information should handle topic info 1`] = `
                         >
                           <div
                             class="variable-row"
-                            style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                            style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                           >
                             <span>
                               <span
                                 class="object-key"
-                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                               >
                                 <span
                                   style="vertical-align: top;"
@@ -2178,12 +2178,12 @@ exports[`display node information should handle topic info 1`] = `
                           </div>
                           <div
                             class="variable-row"
-                            style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                            style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                           >
                             <span>
                               <span
                                 class="object-key"
-                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                               >
                                 <span
                                   style="vertical-align: top;"
@@ -2265,7 +2265,7 @@ exports[`display node information should handle topic info 1`] = `
                     </div>
                     <div
                       class="object-key-val"
-                      style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                      style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                     >
                       <span>
                         <span
@@ -2290,7 +2290,7 @@ exports[`display node information should handle topic info 1`] = `
                             </span>
                           </div>
                           <span
-                            style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                            style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                           >
                             <span
                               class="array-key"
@@ -2358,12 +2358,12 @@ exports[`display node information should handle topic info 1`] = `
                         >
                           <div
                             class="variable-row"
-                            style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                            style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                           >
                             <span>
                               <span
                                 class="object-key"
-                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                               >
                                 <span
                                   style="vertical-align: top;"
@@ -2433,7 +2433,7 @@ exports[`display node information should handle topic info 1`] = `
                           </div>
                           <div
                             class="object-key-val"
-                            style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                            style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                           >
                             <span>
                               <span
@@ -2458,7 +2458,7 @@ exports[`display node information should handle topic info 1`] = `
                                   </span>
                                 </div>
                                 <span
-                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                 >
                                   <span
                                     class="object-key"
@@ -2538,12 +2538,12 @@ exports[`display node information should handle topic info 1`] = `
                               >
                                 <div
                                   class="variable-row"
-                                  style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                  style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                 >
                                   <span>
                                     <span
                                       class="object-key"
-                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                     >
                                       <span
                                         style="vertical-align: top;"
@@ -2613,12 +2613,12 @@ exports[`display node information should handle topic info 1`] = `
                                 </div>
                                 <div
                                   class="variable-row"
-                                  style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                  style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                 >
                                   <span>
                                     <span
                                       class="object-key"
-                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                     >
                                       <span
                                         style="vertical-align: top;"
@@ -2700,12 +2700,12 @@ exports[`display node information should handle topic info 1`] = `
                           </div>
                           <div
                             class="variable-row"
-                            style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                            style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                           >
                             <span>
                               <span
                                 class="object-key"
-                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                               >
                                 <span
                                   style="vertical-align: top;"
@@ -2787,7 +2787,7 @@ exports[`display node information should handle topic info 1`] = `
                     </div>
                     <div
                       class="object-key-val"
-                      style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                      style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                     >
                       <span>
                         <span
@@ -2812,7 +2812,7 @@ exports[`display node information should handle topic info 1`] = `
                             </span>
                           </div>
                           <span
-                            style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                            style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                           >
                             <span
                               class="array-key"
@@ -2880,12 +2880,12 @@ exports[`display node information should handle topic info 1`] = `
                         >
                           <div
                             class="variable-row"
-                            style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                            style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                           >
                             <span>
                               <span
                                 class="object-key"
-                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                               >
                                 <span
                                   style="vertical-align: top;"
@@ -2955,7 +2955,7 @@ exports[`display node information should handle topic info 1`] = `
                           </div>
                           <div
                             class="object-key-val"
-                            style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                            style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                           >
                             <span>
                               <span
@@ -2980,7 +2980,7 @@ exports[`display node information should handle topic info 1`] = `
                                   </span>
                                 </div>
                                 <span
-                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                 >
                                   <span
                                     class="object-key"
@@ -3060,12 +3060,12 @@ exports[`display node information should handle topic info 1`] = `
                               >
                                 <div
                                   class="variable-row"
-                                  style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                  style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                 >
                                   <span>
                                     <span
                                       class="object-key"
-                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                     >
                                       <span
                                         style="vertical-align: top;"
@@ -3135,12 +3135,12 @@ exports[`display node information should handle topic info 1`] = `
                                 </div>
                                 <div
                                   class="variable-row"
-                                  style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                  style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                 >
                                   <span>
                                     <span
                                       class="object-key"
-                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                     >
                                       <span
                                         style="vertical-align: top;"
@@ -3234,7 +3234,7 @@ exports[`display node information should handle topic info 1`] = `
                     </div>
                     <div
                       class="object-key-val"
-                      style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                      style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                     >
                       <span>
                         <span
@@ -3259,7 +3259,7 @@ exports[`display node information should handle topic info 1`] = `
                             </span>
                           </div>
                           <span
-                            style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                            style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                           >
                             <span
                               class="array-key"
@@ -3327,12 +3327,12 @@ exports[`display node information should handle topic info 1`] = `
                         >
                           <div
                             class="variable-row"
-                            style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                            style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                           >
                             <span>
                               <span
                                 class="object-key"
-                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                               >
                                 <span
                                   style="vertical-align: top;"
@@ -3402,7 +3402,7 @@ exports[`display node information should handle topic info 1`] = `
                           </div>
                           <div
                             class="object-key-val"
-                            style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                            style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                           >
                             <span>
                               <span
@@ -3427,7 +3427,7 @@ exports[`display node information should handle topic info 1`] = `
                                   </span>
                                 </div>
                                 <span
-                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                 >
                                   <span
                                     class="object-key"
@@ -3507,12 +3507,12 @@ exports[`display node information should handle topic info 1`] = `
                               >
                                 <div
                                   class="variable-row"
-                                  style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                  style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                 >
                                   <span>
                                     <span
                                       class="object-key"
-                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                     >
                                       <span
                                         style="vertical-align: top;"
@@ -3582,12 +3582,12 @@ exports[`display node information should handle topic info 1`] = `
                                 </div>
                                 <div
                                   class="variable-row"
-                                  style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                  style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                 >
                                   <span>
                                     <span
                                       class="object-key"
-                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                     >
                                       <span
                                         style="vertical-align: top;"
@@ -3657,7 +3657,7 @@ exports[`display node information should handle topic info 1`] = `
                                 </div>
                                 <div
                                   class="object-key-val"
-                                  style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                  style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                 >
                                   <span>
                                     <span
@@ -3682,7 +3682,7 @@ exports[`display node information should handle topic info 1`] = `
                                         </span>
                                       </div>
                                       <span
-                                        style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                        style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                       >
                                         <span
                                           class="object-key"
@@ -3762,7 +3762,7 @@ exports[`display node information should handle topic info 1`] = `
                                     >
                                       <div
                                         class="object-key-val"
-                                        style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                        style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                       >
                                         <span>
                                           <span
@@ -3787,7 +3787,7 @@ exports[`display node information should handle topic info 1`] = `
                                               </span>
                                             </div>
                                             <span
-                                              style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                              style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                             >
                                               <span
                                                 class="array-key"
@@ -3855,12 +3855,12 @@ exports[`display node information should handle topic info 1`] = `
                                           >
                                             <div
                                               class="variable-row"
-                                              style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                              style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                             >
                                               <span>
                                                 <span
                                                   class="object-key"
-                                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                                 >
                                                   <span
                                                     style="vertical-align: top;"
@@ -3930,12 +3930,12 @@ exports[`display node information should handle topic info 1`] = `
                                             </div>
                                             <div
                                               class="variable-row"
-                                              style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                              style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                             >
                                               <span>
                                                 <span
                                                   class="object-key"
-                                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                                 >
                                                   <span
                                                     style="vertical-align: top;"
@@ -4017,7 +4017,7 @@ exports[`display node information should handle topic info 1`] = `
                                       </div>
                                       <div
                                         class="object-key-val"
-                                        style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                        style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                       >
                                         <span>
                                           <span
@@ -4042,7 +4042,7 @@ exports[`display node information should handle topic info 1`] = `
                                               </span>
                                             </div>
                                             <span
-                                              style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                              style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                             >
                                               <span
                                                 class="array-key"
@@ -4110,12 +4110,12 @@ exports[`display node information should handle topic info 1`] = `
                                           >
                                             <div
                                               class="variable-row"
-                                              style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                              style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                             >
                                               <span>
                                                 <span
                                                   class="object-key"
-                                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                                 >
                                                   <span
                                                     style="vertical-align: top;"
@@ -4185,12 +4185,12 @@ exports[`display node information should handle topic info 1`] = `
                                             </div>
                                             <div
                                               class="variable-row"
-                                              style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                              style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                             >
                                               <span>
                                                 <span
                                                   class="object-key"
-                                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                                 >
                                                   <span
                                                     style="vertical-align: top;"
@@ -4336,7 +4336,7 @@ exports[`display node information should handle topic info 1`] = `
 </div>
 `;
 
-exports[`display node information should handle topic info 2`] = `
+exports[`display node information > should handle topic info 2`] = `
 <div
   class="jsonDetail"
   data-testid="schema"
@@ -4432,12 +4432,12 @@ exports[`display node information should handle topic info 2`] = `
             >
               <div
                 class="variable-row"
-                style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
               >
                 <span>
                   <span
                     class="object-key"
-                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                   >
                     <span
                       style="vertical-align: top;"
@@ -4507,12 +4507,12 @@ exports[`display node information should handle topic info 2`] = `
               </div>
               <div
                 class="variable-row"
-                style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
               >
                 <span>
                   <span
                     class="object-key"
-                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                   >
                     <span
                       style="vertical-align: top;"
@@ -4582,12 +4582,12 @@ exports[`display node information should handle topic info 2`] = `
               </div>
               <div
                 class="variable-row"
-                style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
               >
                 <span>
                   <span
                     class="object-key"
-                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                    style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                   >
                     <span
                       style="vertical-align: top;"
@@ -4657,7 +4657,7 @@ exports[`display node information should handle topic info 2`] = `
               </div>
               <div
                 class="object-key-val"
-                style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
               >
                 <span>
                   <span
@@ -4682,7 +4682,7 @@ exports[`display node information should handle topic info 2`] = `
                       </span>
                     </div>
                     <span
-                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                     >
                       <span
                         class="object-key"
@@ -4762,7 +4762,7 @@ exports[`display node information should handle topic info 2`] = `
                   >
                     <div
                       class="object-key-val"
-                      style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                      style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                     >
                       <span>
                         <span
@@ -4787,7 +4787,7 @@ exports[`display node information should handle topic info 2`] = `
                             </span>
                           </div>
                           <span
-                            style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                            style="display: inline-block; color: rgb(108, 113, 196); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                           >
                             <span
                               class="array-key"
@@ -4855,12 +4855,12 @@ exports[`display node information should handle topic info 2`] = `
                         >
                           <div
                             class="variable-row"
-                            style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                            style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                           >
                             <span>
                               <span
                                 class="object-key"
-                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                               >
                                 <span
                                   style="vertical-align: top;"
@@ -4930,7 +4930,7 @@ exports[`display node information should handle topic info 2`] = `
                           </div>
                           <div
                             class="object-key-val"
-                            style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                            style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                           >
                             <span>
                               <span
@@ -4955,7 +4955,7 @@ exports[`display node information should handle topic info 2`] = `
                                   </span>
                                 </div>
                                 <span
-                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                  style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                 >
                                   <span
                                     class="object-key"
@@ -5035,12 +5035,12 @@ exports[`display node information should handle topic info 2`] = `
                               >
                                 <div
                                   class="variable-row"
-                                  style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                  style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                 >
                                   <span>
                                     <span
                                       class="object-key"
-                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                     >
                                       <span
                                         style="vertical-align: top;"
@@ -5110,12 +5110,12 @@ exports[`display node information should handle topic info 2`] = `
                                 </div>
                                 <div
                                   class="variable-row"
-                                  style="border-left: 1px solid rgb(235, 235, 235); padding: 3px 5px 3px 20px;"
+                                  style="padding: 3px 5px 3px 20px; border-left: 1px solid rgb(235, 235, 235);"
                                 >
                                   <span>
                                     <span
                                       class="object-key"
-                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; font-style: none; vertical-align: top; opacity: 0.85;"
+                                      style="display: inline-block; color: rgb(0, 43, 54); letter-spacing: 0.5px; vertical-align: top; opacity: 0.85;"
                                     >
                                       <span
                                         style="vertical-align: top;"

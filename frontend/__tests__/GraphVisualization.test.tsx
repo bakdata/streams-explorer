@@ -404,7 +404,7 @@ describe("visualize node metrics", () => {
 
 describe("visualize application states", () => {
   it.skip("should update node style", async () => {
-    const websocket = new Server("ws://localhost:8000/api/graph/ws");
+    const websocket = new Server("ws://localhost/api/graph/ws");
     document.body.innerHTML = '<div id="testGraph"></div>';
     graphConfig.container = "testGraph";
     const graph = new G6.Graph(graphConfig);

@@ -6,8 +6,6 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import mockRouter from "next-router-mock";
-import singletonRouter from "next/router";
 import nock from "nock";
 import React from "react";
 import App from "../components/App";
@@ -22,14 +20,16 @@ const renderWithClient = (ui: React.ReactElement) => {
   return render(ui, { wrapper: Wrapper });
 };
 
-jest.mock("next/router", () => require("next-router-mock"));
-
 // -- Mock GraphVisualization
-jest.mock("../components/graph/Visualization", () => {
-  return function StubGraphVisualization() {
-    return <div data-testid="graph"></div>;
+vi.mock("../components/graph/Visualization", () => {
+  return {
+    default: function StubGraphVisualization() {
+      return <div data-testid="graph"></div>;
+    },
   };
 });
+
+const currentPath = () => window.location.pathname + window.location.search;
 
 function mockBackendGraph(persist?: boolean, pipelineName?: string) {
   return nock("http://localhost")
@@ -70,15 +70,15 @@ describe("Streams Explorer", () => {
   beforeAll(() => {
     Object.defineProperty(window, "matchMedia", {
       writable: true,
-      value: jest.fn().mockImplementation((query) => ({
+      value: vi.fn().mockImplementation((query) => ({
         matches: false,
         media: query,
         onchange: null,
-        addListener: jest.fn(), // Deprecated
-        removeListener: jest.fn(), // Deprecated
-        addEventListener: jest.fn(),
-        removeEventListener: jest.fn(),
-        dispatchEvent: jest.fn(),
+        addListener: vi.fn(), // Deprecated
+        removeListener: vi.fn(), // Deprecated
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
       })),
     });
 
@@ -103,7 +103,7 @@ describe("Streams Explorer", () => {
     let nockPipelineGraph: ReturnType<typeof mockBackendGraph>;
 
     beforeEach(() => {
-      mockRouter.setCurrentUrl("/");
+      window.history.replaceState(null, "", "/");
 
       // Mock backend endpoints
       nockGraph = mockBackendGraph(true);
@@ -148,15 +148,13 @@ describe("Streams Explorer", () => {
     });
 
     it("should set pipeline from url parameter", async () => {
-      mockRouter.setCurrentUrl("/?pipeline=test-pipeline");
+      window.history.replaceState(null, "", "/?pipeline=test-pipeline");
 
       const { getByTestId, findByTestId, asFragment } = renderWithClient(
         <App />
       );
 
-      expect(singletonRouter).toMatchObject({
-        asPath: "/?pipeline=test-pipeline",
-      });
+      expect(currentPath()).toBe("/?pipeline=test-pipeline");
 
       await findByTestId("graph");
 
@@ -175,7 +173,7 @@ describe("Streams Explorer", () => {
     });
 
     it("should set focus-node from url parameter", async () => {
-      mockRouter.setCurrentUrl("/?focus-node=test-app");
+      window.history.replaceState(null, "", "/?focus-node=test-app");
 
       const nockAppNode = nock("http://localhost")
         .get("/api/node/test-app")
@@ -187,9 +185,7 @@ describe("Streams Explorer", () => {
 
       const { findByTestId, getByTestId } = renderWithClient(<App />);
 
-      expect(singletonRouter).toMatchObject({
-        asPath: "/?focus-node=test-app",
-      });
+      expect(currentPath()).toBe("/?focus-node=test-app");
 
       await findByTestId("graph");
 
@@ -207,13 +203,11 @@ describe("Streams Explorer", () => {
     });
 
     it("should render without url parameters", async () => {
-      mockRouter.setCurrentUrl("/");
+      window.history.replaceState(null, "", "/");
 
       const { getByTestId, findByTestId } = renderWithClient(<App />);
 
-      expect(singletonRouter).toMatchObject({
-        asPath: "/",
-      });
+      expect(currentPath()).toBe("/");
 
       await findByTestId("graph");
 
@@ -230,7 +224,7 @@ describe("Streams Explorer", () => {
     });
 
     it("should update focus-node & pipeline parameters", async () => {
-      mockRouter.setCurrentUrl("/?pipeline=test-pipeline");
+      window.history.replaceState(null, "", "/?pipeline=test-pipeline");
 
       // render App
       const { getByTestId, getByText, findByTestId, findAllByTestId } =
@@ -279,9 +273,9 @@ describe("Streams Explorer", () => {
       });
 
       // -- check result: pipeline should be present
-      expect(singletonRouter).toMatchObject({
-        asPath: "/?pipeline=test-pipeline&focus-node=test-app",
-      });
+      expect(currentPath()).toBe(
+        "/?pipeline=test-pipeline&focus-node=test-app"
+      );
       await waitFor(() => {
         expect(nockAppNode.isDone()).toBeTruthy();
       });
@@ -299,9 +293,9 @@ describe("Streams Explorer", () => {
         expect(input).toHaveValue("test-topic");
 
         // -- check focus-node updated, pipeline still present
-        expect(singletonRouter).toMatchObject({
-          asPath: "/?pipeline=test-pipeline&focus-node=test-topic",
-        });
+        expect(currentPath()).toBe(
+          "/?pipeline=test-pipeline&focus-node=test-topic"
+        );
         expect(nockTopicNode.isDone()).toBeTruthy();
       });
 
@@ -315,9 +309,7 @@ describe("Streams Explorer", () => {
         expect(pipeline).toBeInTheDocument();
         fireEvent.click(pipeline);
       });
-      expect(singletonRouter).toMatchObject({
-        asPath: "/",
-      });
+      expect(currentPath()).toBe("/");
     });
 
     it("should redirect to all pipelines if pipeline is not found", async () => {
@@ -330,13 +322,11 @@ describe("Streams Explorer", () => {
         .post(`/api/update`)
         .reply(200);
 
-      mockRouter.setCurrentUrl("/?pipeline=doesnt-exist");
+      window.history.replaceState(null, "", "/?pipeline=doesnt-exist");
 
       const { findByTestId } = renderWithClient(<App />);
 
-      expect(singletonRouter).toMatchObject({
-        asPath: "/?pipeline=doesnt-exist",
-      });
+      expect(currentPath()).toBe("/?pipeline=doesnt-exist");
 
       await findByTestId("graph");
 
@@ -349,13 +339,8 @@ describe("Streams Explorer", () => {
         expect(nockUpdate.isDone()).toBeTruthy();
       });
 
-      expect(singletonRouter).toMatchObject({ asPath: "/" });
+      expect(currentPath()).toBe("/");
       await findByTestId("graph");
-
-      singletonRouter.back(); // FIXME: currently not supported by next-router-mock
-      // expect(singletonRouter).toMatchObject({
-      //   asPath: "/?pipeline=doesnt-exist",
-      // });
     });
 
     it("should update and retry if pipeline is not found", async () => {
@@ -369,11 +354,11 @@ describe("Streams Explorer", () => {
         .post(`/api/update`)
         .reply(200);
 
-      mockRouter.setCurrentUrl("/?pipeline=avail-after-scrape");
+      window.history.replaceState(null, "", "/?pipeline=avail-after-scrape");
 
       const { getByTestId, findByTestId } = renderWithClient(<App />);
 
-      expect(singletonRouter.asPath).toBe("/?pipeline=avail-after-scrape");
+      expect(currentPath()).toBe("/?pipeline=avail-after-scrape");
 
       await findByTestId("graph");
 
@@ -389,7 +374,7 @@ describe("Streams Explorer", () => {
         ).toBeInTheDocument();
       });
 
-      expect(singletonRouter.asPath).toBe("/?pipeline=avail-after-scrape");
+      expect(currentPath()).toBe("/?pipeline=avail-after-scrape");
     });
 
     it("should persist metrics refresh interval across page reloads", async () => {
@@ -453,5 +438,3 @@ describe("Streams Explorer", () => {
     });
   });
 });
-
-export {};

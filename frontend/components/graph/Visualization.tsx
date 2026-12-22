@@ -16,8 +16,6 @@ import "./TopicNode";
 import "./AppNode";
 import "./DashedEdge";
 
-export const isBrowser = typeof window !== "undefined"; // disable SSR
-
 interface GraphVisualizationProps {
   data: Data | GraphData;
   metrics: Metric[] | null;
@@ -179,16 +177,10 @@ const GraphVisualization = ({
   animate,
 }: GraphVisualizationProps) => {
   const ws = useMemo(() => {
-    if (isBrowser) {
-      const hostname = window.location.hostname;
-      const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-      const port = process.env.NODE_ENV === "development"
-          || process.env.NODE_ENV === "test"
-        ? "8000"
-        : window.location.port;
-      const url = `${protocol}//${hostname}:${port}/api/graph/ws`;
-      return new WebSocket(url);
-    }
+    const { protocol, host } = window.location;
+    return new WebSocket(
+      `${protocol === "https:" ? "wss:" : "ws:"}//${host}/api/graph/ws`
+    );
   }, []);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -273,7 +265,7 @@ const GraphVisualization = ({
   graph?.on("node:touchstart", touchCallback);
   graph?.on("nodeselectchange", selectCallback);
 
-  if (ws && graph) {
+  if (graph) {
     ws.onmessage = function(event) {
       try {
         const data = JSON.parse(event.data) as AppState;
@@ -311,7 +303,7 @@ const GraphVisualization = ({
             });
           }
         }
-      } catch (error) {}
+      } catch {}
     };
   }
 

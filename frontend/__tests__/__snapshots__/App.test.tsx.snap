@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Streams Explorer handles url parameters should set pipeline from url parameter 1`] = `
+exports[`Streams Explorer > handles url parameters > should set pipeline from url parameter 1`] = `
 <DocumentFragment>
   <div
     class="application"
@@ -180,7 +180,7 @@ exports[`Streams Explorer handles url parameters should set pipeline from url pa
             aria-hidden="true"
             class="ant-menu-overflow-item ant-menu-overflow-item-rest ant-menu-submenu ant-menu-submenu-horizontal"
             role="none"
-            style="opacity: 0; height: 0px; overflow-y: hidden; order: 9007199254740991; pointer-events: none; position: absolute;"
+            style="opacity: 0; height: 0px; overflow-y: hidden; order: 2147483647; pointer-events: none; position: absolute;"
           >
             <div
               aria-controls="rc-menu-uuid-test-rc-menu-more-popup"
