@@ -11,10 +11,9 @@ serialize = [
   "{major}.{minor}.{patch}",
 ]
 
-# Propagate the new version into the lock files after the manifests have been updated
+# Propagate the new version into the lock file after the manifests have been updated
 pre_commit_hooks = [
   "uv --directory backend lock --no-refresh --upgrade-package=streams-explorer",
-  "npm --prefix frontend install --package-lock-only --ignore-scripts",
 ]
 
 [tool.bumpversion.parts.release]

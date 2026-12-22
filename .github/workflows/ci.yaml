@@ -31,7 +31,7 @@ jobs:
           install_args: "hk dprint jactionlint pkl shellcheck"
 
       - name: Install frontend dependencies
-        run: mise -C frontend install node && mise -C frontend x --no-deps -- npm ci
+        run: mise -C frontend install bun && mise -C frontend x --no-deps -- bun install --frozen-lockfile
 
       - name: hk check
         run: hk check --all --no-fail-fast --github-annotations
@@ -62,23 +62,21 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version-file: frontend/.tool-versions
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          bun-version-file: frontend/.tool-versions
 
       - name: Install dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Test
-        run: npm run test:ci
+        run: bun run test:ci
 
       - name: Install browser
-        run: npx playwright install --with-deps chromium
+        run: bun run playwright install --with-deps chromium
 
       - name: Smoke test
-        run: npm run test:e2e
+        run: bun run test:e2e
 
       - name: Upload traces
         if: ${{ failure() }}

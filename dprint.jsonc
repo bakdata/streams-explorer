@@ -23,7 +23,6 @@
     "backend/openapi.json",
     "frontend/dist/**",
     "frontend/lib/api/**",
-    "frontend/package-lock.json",
   ],
   "plugins": [
     "npm:@dprint/typescript@0.104.2",
