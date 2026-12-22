@@ -89,4 +89,12 @@ hooks {
       }
     }
   }
+  // post-checkout runs before a rebase applies your commits
+  ["post-rewrite"] {
+    steps {
+      ["deps"] {
+        check = "mise deps --monorepo"
+      }
+    }
+  }
 }
