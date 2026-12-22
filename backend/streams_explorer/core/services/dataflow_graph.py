@@ -343,9 +343,7 @@ class DataFlowGraph:
 
     @staticmethod
     def __get_json_graph(graph: nx.Graph) -> dict:
-        json_graph: dict = nx.node_link_data(graph)
-        json_graph["edges"] = json_graph.pop("links")
-        return json_graph
+        return nx.node_link_data(graph)
 
     @staticmethod
     def __extract_independent_graph_components(graph: nx.Graph) -> list[nx.Graph]:

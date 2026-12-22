@@ -1,4 +1,4 @@
-from cachetools.func import ttl_cache
+from cachetools import TTLCache, cachedmethod
 from fastapi import WebSocket
 from kubernetes_asyncio.client import V1CronJob, V1Job
 from loguru import logger
@@ -46,6 +46,7 @@ class StreamsExplorer:
         self.linking_service = linking_service
         self.client_manager = ClientManager()
         self.modified: bool = True
+        self._node_info_cache = TTLCache(maxsize=128, ttl=settings.node_info.cache_ttl)
 
     async def setup(self) -> None:
         await self.kubernetes.setup()
@@ -76,7 +77,7 @@ class StreamsExplorer:
     async def get_metrics(self) -> list[Metric]:
         return await self.data_flow.get_metrics()
 
-    @ttl_cache(ttl=settings.node_info.cache_ttl)
+    @cachedmethod(lambda self: self._node_info_cache)
     def get_node_information(self, node_id: str) -> NodeInformation | None:
         node_type = self.data_flow.get_node_type(node_id)
 
