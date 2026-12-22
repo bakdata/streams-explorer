@@ -1,96 +1,45 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, within } from "@testing-library/react";
-import nock from "nock";
-import React from "react";
-import App from "../components/App";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import Search from "../components/Search";
 
-const renderWithClient = (ui: React.ReactElement) => {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  const Wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
-  return render(ui, { wrapper: Wrapper });
+const nodes = [
+  { id: "ns/app", label: "app", node_type: "streaming-app" },
+  { id: "orders", label: "orders", node_type: "topic" },
+  { id: "index", label: "index", node_type: "sink" },
+];
+
+const renderSearch = (focusedId?: string) => {
+  const onSelect = vi.fn();
+  render(<Search nodes={nodes} focusedId={focusedId} onSelect={onSelect} />);
+  return { onSelect, input: screen.getByRole("combobox") };
 };
 
-// -- Mock GraphVisualization
-vi.mock("../components/graph/Visualization", () => {
-  return {
-    default: function StubGraphVisualization() {
-      return <div data-testid="graph"></div>;
-    },
-  };
-});
+const search = async (input: HTMLElement, value: string) => {
+  fireEvent.mouseDown(input);
+  fireEvent.change(input, { target: { value } });
+  return screen.findAllByTestId("node-option");
+};
 
 describe("Search", () => {
-  describe("renders", () => {
-    nock("http://localhost")
-      .persist(true)
-      .get("/api/graph")
-      .reply(200, {
-        directed: true,
-        multigraph: false,
-        graph: {},
-        nodes: [
-          {
-            id: "test-app",
-            label: "test-app-name",
-            node_type: "streaming-app",
-            icon: null,
-            x: 0,
-            y: 0,
-          },
-          {
-            id: "test-topic",
-            label: "test-topic-name",
-            node_type: "topic",
-            icon: null,
-            x: 10,
-            y: 0,
-          },
-        ],
-        edges: [
-          {
-            source: "test-app",
-            target: "test-topic",
-          },
-        ],
-      });
+  it("should find nodes and show their icon", async () => {
+    const { input, onSelect } = renderSearch();
+    const options = await search(input, "ORD");
+    expect(options).toHaveLength(1);
+    expect(within(options[0]).getByTestId("node-icon"))
+      .toHaveAttribute("src", "topic.svg");
 
-    nock("http://localhost").persist().get("/api/metrics").reply(200, []);
+    fireEvent.click(options[0]);
+    expect(onSelect).toHaveBeenCalledWith("orders");
+    expect(input).toHaveValue("orders");
+  });
 
-    nock("http://localhost")
-      .persist()
-      .get("/api/pipelines")
-      .reply(200, {
-        pipelines: ["test-pipeline"],
-      });
+  it("should show the label of the focused node", () => {
+    expect(renderSearch("ns/app").input).toHaveValue("app");
+  });
 
-    it("node icons", async () => {
-      // render App
-      const { getByTestId, findByTestId, findAllByTestId } = renderWithClient(
-        <App />
-      );
-
-      await findByTestId("graph");
-      const nodeSelect = getByTestId("node-select");
-
-      // -- open the search dropdown
-      const trigger = nodeSelect.lastElementChild;
-      expect(trigger).not.toBeNull();
-      fireEvent.mouseDown(trigger!);
-
-      let options = await findAllByTestId("node-option");
-      expect(options).toHaveLength(2);
-      let iconApp = within(options[0]).getByTestId("node-icon");
-      expect(iconApp).toBeInTheDocument();
-      expect(iconApp).toHaveAttribute("src", "streaming-app.svg");
-      expect(iconApp).toHaveProperty("alt", "streaming-app-icon");
-      let iconTopic = within(options[1]).getByTestId("node-icon");
-      expect(iconTopic).toBeInTheDocument();
-      expect(iconTopic).toHaveAttribute("src", "topic.svg");
-      expect(iconTopic).toHaveProperty("alt", "topic-icon");
-    });
+  it("should replace missing icons", async () => {
+    const [option] = await search(renderSearch().input, "index");
+    const icon = within(option).getByTestId("node-icon");
+    fireEvent.error(icon);
+    expect(icon).toHaveAttribute("src", "unknown.svg");
   });
 });

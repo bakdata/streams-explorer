@@ -1,94 +1,80 @@
-import { AutoComplete, Space } from "antd";
-import React, { useEffect, useRef, useState } from "react";
-import { Node as GraphNode } from "../lib/api/model";
-import { useRouter } from "../lib/router";
-import Node from "./graph/Node";
+import { SearchOutlined } from "@ant-design/icons";
+import { AutoComplete, Input } from "antd";
+import type { CSSProperties } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { Node } from "../lib/api/model";
+import NodeIcon from "./NodeIcon";
+import style from "./Search.module.css";
 
-const ICON_SIZE = 18;
-
-const NodeIcon = ({ nodeType }: { nodeType: string }) => (
-  <img
-    src={nodeType + ".svg"}
-    alt={nodeType + "-icon"}
-    height={ICON_SIZE}
-    data-testid="node-icon"
-  />
-);
+const CHARACTER_WIDTH = 8;
+const OPTION_PADDING = 64;
 
 interface SearchProps {
-  nodes: GraphNode[] | undefined;
-  focusedNode: Node | undefined;
-  setFocusedNode: Function;
-  setDetailNode: Function;
+  nodes: Node[];
+  focusedId: string | undefined;
+  onSelect: (id: string) => void;
 }
 
-const Search = (props: SearchProps) => {
-  const router = useRouter();
-  const width = props.nodes?.length
-    ? Math.max(...props.nodes.map((node) => node.label.length)) * 8
-    : 300;
-  const [inputValue, setInputValue] = useState<string | undefined>(
-    props.focusedNode?.label
+const Search = ({ nodes, focusedId, onSelect }: SearchProps) => {
+  const [text, setText] = useState("");
+  const focusedLabel = nodes.find(({ id }) => id === focusedId)?.label ?? "";
+
+  useEffect(() => setText(focusedLabel), [focusedId, focusedLabel]);
+
+  const options = useMemo(
+    () => nodes.map((node) => ({ value: node.id, label: node.label, node })),
+    [nodes]
   );
-  // When the user picks from the dropdown, onSelect sets this ref so the
-  // focusedNode effect doesn't immediately overwrite the displayed value.
-  const selectedFromDropdown = useRef(false);
-
-  // keep the input in sync when focusedNode is set externally (e.g. via URL param)
-  useEffect(() => {
-    if (selectedFromDropdown.current) {
-      selectedFromDropdown.current = false;
-      return;
-    }
-    setInputValue(props.focusedNode?.label);
-  }, [props.focusedNode]);
-
-  const pushRouteFocusNode = (nodeId: string) => {
-    const pipeline = router.query.pipeline;
-    router.push(
-      `/?${pipeline ? `pipeline=${pipeline}&` : ""}focus-node=${nodeId}`
-    );
-  };
+  const width = useMemo(
+    () =>
+      Math.max(0, ...nodes.map(({ label }) => label.length)) * CHARACTER_WIDTH
+      + OPTION_PADDING,
+    [nodes]
+  );
 
   return (
     <AutoComplete
+      className={style.search}
       data-testid="node-select"
-      style={{
-        width: width,
-        maxWidth: 480,
+      aria-label="Search node"
+      value={text}
+      onChange={(value) => setText(value ?? "")}
+      onSelect={(id: string, { node }) => {
+        setText(node.label);
+        onSelect(id);
       }}
-      placeholder="Search Node"
-      allowClear={true}
-      defaultActiveFirstOption={true}
-      listHeight={512}
-      styles={{ popup: { root: { minWidth: ICON_SIZE + width + 40 } } }}
+      options={options}
       showSearch={{
-        filterOption: (inputValue, option) =>
-          [option?.value, option?.label].some((text) =>
-            text?.toUpperCase().includes(inputValue.toUpperCase())
+        filterOption: (input, option) =>
+          [option?.value, option?.label].some((value) =>
+            value?.toLowerCase().includes(input.toLowerCase())
           ),
       }}
-      options={props.nodes?.map((node) => ({
-        value: node.id,
-        label: node.label,
-        node,
-      }))}
       optionRender={({ data: { node } }) => (
-        <Space data-testid="node-option">
-          <NodeIcon nodeType={node.node_type} />
-          {node.label}
-        </Space>
+        <div
+          className={style.option}
+          data-testid="node-option"
+          title={node.label}
+        >
+          <NodeIcon type={node.node_type} size={20} />
+          <span>{node.label}</span>
+        </div>
       )}
-      value={inputValue}
-      onChange={(val) => setInputValue(val)}
-      onSelect={(nodeId: string, { node }) => {
-        selectedFromDropdown.current = true;
-        props.setFocusedNode(node);
-        props.setDetailNode(node);
-        setInputValue(nodeId);
-        pushRouteFocusNode(nodeId);
+      defaultActiveFirstOption
+      listHeight={480}
+      classNames={{ popup: { root: style.popup } }}
+      styles={{
+        popup: {
+          root: { "--content-width": `${width}px` } as CSSProperties,
+        },
       }}
-    />
+    >
+      <Input
+        placeholder="Search apps, topics and connectors"
+        prefix={<SearchOutlined />}
+        allowClear
+      />
+    </AutoComplete>
   );
 };
 

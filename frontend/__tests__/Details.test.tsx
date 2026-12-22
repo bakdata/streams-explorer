@@ -2,12 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import nock from "nock";
 import React from "react";
 
-import {
-  fireEvent,
-  render,
-  waitFor,
-  waitForElementToBeRemoved,
-} from "@testing-library/react";
+import { fireEvent, render, waitFor, within } from "@testing-library/react";
 import Details from "../components/Details";
 
 const renderWithClient = (ui: React.ReactElement) => {
@@ -34,18 +29,17 @@ describe("display node information", () => {
     );
   });
 
-  it("should handle connector info", async () => {
+  it("should show basic values", async () => {
     nock("http://localhost").get("/api/node/2").reply(200, {
-      node_id: "demo-ames-sink",
-      node_type: "connector",
-      info: [],
+      node_id: "2",
+      node_type: "topic",
+      info: [{ name: "Partitions", value: "12", type: "basic" }],
     });
 
-    const { findByText } = renderWithClient(
-      <Details nodeId="2" />
-    );
+    const { findByText } = renderWithClient(<Details nodeId="2" />);
 
-    expect(await findByText("connector")).toBeInTheDocument();
+    expect(await findByText("Partitions")).toBeInTheDocument();
+    expect(await findByText("12")).toBeInTheDocument();
   });
 
   it("should handle streams app info", async () => {
@@ -79,17 +73,18 @@ describe("display node information", () => {
           "http://localhost:5601/app/kibana#/discover?_a=(columns:!(_source),query:(language:lucene,query:'kubernetes.labels.app:%20%22atm-fraud-transactionavroproducer%22'))"
         )
       );
-    const { findByText, getByRole, getByText, queryByText } = renderWithClient(
+    const { findByText, getByRole, getByText } = renderWithClient(
       <Details nodeId="atm-fraud-transactionavroproducer" />
     );
 
-    await findByText("streaming-app");
-    await waitForElementToBeRemoved(() => queryByText("Loading link..."));
-    expect(nockLinking.isDone()).toBeTruthy();
-    expect(getByRole("link", { name: "Kibana Logs" })).toHaveAttribute(
-      "href",
-      expect.stringContaining("http://localhost:5601/app/kibana")
+    await findByText("Kibana Logs");
+    await waitFor(() =>
+      expect(getByRole("link", { name: /Kibana Logs/ })).toHaveAttribute(
+        "href",
+        expect.stringContaining("http://localhost:5601/app/kibana")
+      )
     );
+    expect(nockLinking.isDone()).toBeTruthy();
     expect(getByText("Labels")).toBeInTheDocument();
     expect(getByText("streams-app-0.1.0", { exact: false }))
       .toBeInTheDocument();
@@ -179,22 +174,21 @@ describe("display node information", () => {
         )
       );
 
-    const { getByText, findByText, getByTestId } = renderWithClient(
+    const { findByText, findByTestId, getByTestId } = renderWithClient(
       <Details nodeId="atm-fraud-incoming-transactions-topic" />
     );
 
     await findByText("v2"); // get dropdown menu for schema version
+    const schema2 = await findByTestId("schema");
     expect(nockSchema2.isDone()).toBeTruthy();
     expect(nockSchema1.isDone()).toBeFalsy();
-    const schema2 = getByTestId("schema");
     expect(schema2).toHaveTextContent("Transaction2");
     expect(schema2).toHaveTextContent("longitude");
 
-    fireEvent.mouseOver(getByTestId("schema-version"));
-    await waitFor(() => {
-      const v1 = getByText("v1");
-      fireEvent.click(v1);
-    });
+    fireEvent.mouseDown(
+      within(getByTestId("schema-version")).getByRole("combobox")
+    );
+    fireEvent.click(await findByText("v1"));
 
     await waitFor(() => {
       expect(getByTestId("schema-version")).toHaveTextContent("v1");

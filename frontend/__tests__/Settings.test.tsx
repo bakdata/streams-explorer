@@ -1,57 +1,70 @@
-import { fireEvent, render } from "@testing-library/react";
-import React, { useState } from "react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import Settings from "../components/Settings";
-
-const StateDisplay = ({ id, state }: { id: string; state: any }) => {
-  return <div data-testid={id}>{state}</div>;
-};
+import { ThemeProvider } from "../lib/theme";
 
 const TestSettings = () => {
-  const [animate, setAnimate] = useState<boolean>(true);
+  const [animate, setAnimate] = useState(true);
+  const [refreshInterval, setRefreshInterval] = useState(30);
   return (
-    <>
-      <Settings animate={animate} setAnimate={setAnimate} />
-      <StateDisplay id="animate-state" state={animate} />
-    </>
+    <ThemeProvider>
+      <Settings
+        {...{ animate, setAnimate, refreshInterval, setRefreshInterval }}
+      />
+    </ThemeProvider>
   );
 };
 
-describe("Settings", () => {
-  describe("should set state", () => {
-    it("animate enabled by default", async () => {
-      const { getByTestId, findByTestId } = render(<TestSettings />);
-      await findByTestId("settings-button");
-      const settings = getByTestId("settings-button");
-      fireEvent.click(settings);
+const openSettings = () => {
+  const view = render(<TestSettings />);
+  fireEvent.click(screen.getByTestId("settings-button"));
+  return view;
+};
 
-      const checkbox = await findByTestId("animate");
-      expect(checkbox).toBeChecked();
-    });
+const mockSystemTheme = (isDark: boolean) => {
+  const query = Object.assign(new EventTarget(), { matches: isDark });
+  vi.stubGlobal("matchMedia", () => query);
+  return (matches: boolean) => {
+    query.matches = matches;
+    query.dispatchEvent(new Event("change"));
+  };
+};
+
+const theme = () => document.documentElement.dataset.theme;
+
+describe("Settings", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("should toggle the animation", async () => {
+    openSettings();
+    const animate = await screen.findByTestId("animate");
+    expect(animate).toBeChecked();
+    fireEvent.click(animate);
+    expect(animate).not.toBeChecked();
   });
 
-  describe("should restore from local storage", () => {
-    it("animate disabled", async () => {
-      window.localStorage.setItem("animate", "false");
+  it("should follow the system theme until one is chosen", async () => {
+    const setSystemTheme = mockSystemTheme(true);
+    openSettings();
+    expect(theme()).toBe("dark");
+    act(() => setSystemTheme(false));
+    expect(theme()).toBe("light");
 
-      const { getByTestId, findByTestId } = render(<TestSettings />);
-      await findByTestId("settings-button");
-      const settings = getByTestId("settings-button");
-      fireEvent.click(settings);
+    fireEvent.click(await screen.findByRole("radio", { name: "Dark" }));
+    expect(theme()).toBe("dark");
+    act(() => setSystemTheme(true));
+    act(() => setSystemTheme(false));
+    expect(theme()).toBe("dark");
+  });
 
-      const checkbox = await findByTestId("animate");
-      expect(checkbox).not.toBeChecked();
-    });
+  it("should remember the theme", async () => {
+    mockSystemTheme(false);
+    const { unmount } = openSettings();
+    fireEvent.click(await screen.findByRole("radio", { name: "Dark" }));
+    unmount();
+    delete document.documentElement.dataset.theme;
 
-    it("animate enabled", async () => {
-      window.localStorage.setItem("animate", "true");
-
-      const { getByTestId, findByTestId } = render(<TestSettings />);
-      await findByTestId("settings-button");
-      const settings = getByTestId("settings-button");
-      fireEvent.click(settings);
-
-      const checkbox = await findByTestId("animate");
-      expect(checkbox).toBeChecked();
-    });
+    render(<TestSettings />);
+    expect(theme()).toBe("dark");
   });
 });

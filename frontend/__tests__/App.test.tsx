@@ -1,422 +1,195 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
-  act,
   fireEvent,
   render,
+  screen,
   waitFor,
   within,
 } from "@testing-library/react";
 import nock from "nock";
-import React from "react";
 import App from "../components/App";
 
-const renderWithClient = (ui: React.ReactElement) => {
+vi.mock("../components/graph/Visualization", () => ({
+  default: () => <div data-testid="graph" />,
+}));
+
+const api = () => nock("http://localhost");
+
+const graph = {
+  directed: true,
+  multigraph: false,
+  graph: {},
+  nodes: [
+    {
+      id: "test-app",
+      label: "test-app-name",
+      node_type: "streaming-app",
+      x: 0,
+      y: 0,
+    },
+    {
+      id: "test-topic",
+      label: "test-topic-name",
+      node_type: "topic",
+      x: 10,
+      y: 0,
+    },
+  ],
+  edges: [{ source: "test-app", target: "test-topic" }],
+};
+
+const renderApp = (url: string) => {
+  window.history.replaceState(null, "", url);
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  const Wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <App />
+    </QueryClientProvider>
   );
-  return render(ui, { wrapper: Wrapper });
 };
 
-// -- Mock GraphVisualization
-vi.mock("../components/graph/Visualization", () => {
-  return {
-    default: function StubGraphVisualization() {
-      return <div data-testid="graph"></div>;
-    },
-  };
-});
-
 const currentPath = () => window.location.pathname + window.location.search;
+const pipelineSelect = () => screen.getByTestId("pipeline-select");
+const searchInput = () =>
+  within(screen.getByTestId("node-select")).getByRole("combobox");
 
-function mockBackendGraph(persist?: boolean, pipelineName?: string) {
-  return nock("http://localhost")
-    .persist(persist)
-    .get(`/api/graph${pipelineName ? "?pipeline_name=" + pipelineName : ""}`)
-    .reply(200, {
-      directed: true,
-      multigraph: false,
-      graph: {},
-      nodes: [
-        {
-          id: "test-app",
-          label: "test-app-name",
-          node_type: "streaming-app",
-          icon: null,
-          x: 0,
-          y: 0,
-        },
-        {
-          id: "test-topic",
-          label: "test-topic-name",
-          node_type: "topic",
-          icon: null,
-          x: 10,
-          y: 0,
-        },
-      ],
-      edges: [
-        {
-          source: "test-app",
-          target: "test-topic",
-        },
-      ],
-    });
-}
+const mockGraph = (pipeline?: string) =>
+  api()
+    .get("/api/graph")
+    .query(pipeline ? { pipeline_name: pipeline } : {})
+    .reply(200, graph);
 
 describe("Streams Explorer", () => {
-  describe("renders", () => {
-    mockBackendGraph(true);
-    it("without crashing", async () => {
-      const { findByTestId } = renderWithClient(<App />);
-      await findByTestId("graph");
+  beforeEach(() => {
+    localStorage.clear();
+    api().persist().get("/api/pipelines").reply(200, {
+      pipelines: ["test-pipeline"],
     });
+    for (const id of ["test-app", "test-topic"]) {
+      api().persist().get(`/api/node/${id}`).reply(200, {
+        node_id: id,
+        node_type: "topic",
+        info: [],
+      });
+    }
   });
 
-  describe("handles url parameters", () => {
-    let nockGraph: ReturnType<typeof mockBackendGraph>;
-    let nockPipelineGraph: ReturnType<typeof mockBackendGraph>;
+  afterEach(() => {
+    nock.cleanAll();
+  });
 
-    beforeEach(() => {
-      window.history.replaceState(null, "", "/");
+  const mockMetrics = () => api().get("/api/metrics").reply(200, []);
 
-      // Mock backend endpoints
-      nockGraph = mockBackendGraph(true);
-      nockPipelineGraph = mockBackendGraph(true, "test-pipeline");
+  it("should show all pipelines without url parameters", async () => {
+    mockMetrics();
+    mockGraph();
+    renderApp("/");
+    await screen.findByTestId("graph");
+    expect(pipelineSelect()).toHaveTextContent("All pipelines");
+    expect(searchInput()).toHaveValue("");
+    expect(screen.queryByTestId("details")).not.toBeInTheDocument();
+  });
 
-      nock("http://localhost")
-        .persist()
-        .get("/api/pipelines")
-        .reply(200, {
-          pipelines: ["test-pipeline"],
-        });
+  it("should open the pipeline and node of the url", async () => {
+    mockMetrics();
+    mockGraph("test-pipeline");
+    renderApp("/?pipeline=test-pipeline&focus-node=test-app");
+    expect(await screen.findByTestId("details"))
+      .toHaveTextContent("test-app-name");
+    expect(pipelineSelect()).toHaveTextContent("test-pipeline");
+    await waitFor(() => expect(searchInput()).toHaveValue("test-app-name"));
+  });
 
-      nock("http://localhost")
-        .persist()
-        .get("/api/metrics")
-        .reply(200, [
-          {
-            node_id: "test-app",
-            messages_in: null,
-            messages_out: null,
-            consumer_lag: null,
-            consumer_read_rate: null,
-            topic_size: null,
-            replicas: null,
-            connector_tasks: null,
-          },
-          {
-            node_id: "test-topic",
-            messages_in: null,
-            messages_out: null,
-            consumer_lag: null,
-            consumer_read_rate: null,
-            topic_size: null,
-            replicas: null,
-            connector_tasks: null,
-          },
-        ]);
+  it("should report an unknown focus-node", async () => {
+    mockMetrics();
+    mockGraph();
+    renderApp("/?focus-node=missing");
+    expect(await screen.findByText(`Node "missing" doesn't exist`))
+      .toBeInTheDocument();
+  });
+
+  it("should update the url parameters", async () => {
+    mockMetrics();
+    mockGraph("test-pipeline");
+    mockGraph();
+    renderApp("/?pipeline=test-pipeline");
+    await screen.findByTestId("graph");
+
+    fireEvent.mouseDown(searchInput());
+    fireEvent.change(searchInput(), { target: { value: "topic" } });
+    fireEvent.click(await screen.findByTestId("node-option"));
+    expect(currentPath()).toBe(
+      "/?pipeline=test-pipeline&focus-node=test-topic"
+    );
+    expect(await screen.findByTestId("details"))
+      .toHaveTextContent("test-topic-name");
+
+    fireEvent.click(screen.getByLabelText("Close details"));
+    expect(screen.queryByTestId("details")).not.toBeInTheDocument();
+
+    fireEvent.mouseDown(within(pipelineSelect()).getByRole("combobox"));
+    fireEvent.click(await screen.findByTitle("All pipelines"));
+    expect(currentPath()).toBe("/");
+    expect(searchInput()).toHaveValue("");
+  });
+
+  it("should redirect to all pipelines if one is not found", async () => {
+    mockMetrics();
+    mockGraph();
+    api().persist().get("/api/graph?pipeline_name=missing").reply(404, {
+      detail: "Pipeline 'missing' not found",
     });
-
-    afterEach(() => {
-      nock.cleanAll();
-    });
-
-    it("should set pipeline from url parameter", async () => {
-      window.history.replaceState(null, "", "/?pipeline=test-pipeline");
-
-      const { getByTestId, findByTestId } = renderWithClient(
-        <App />
-      );
-
-      expect(currentPath()).toBe("/?pipeline=test-pipeline");
-
-      await findByTestId("graph");
-
-      const currentPipeline = getByTestId("pipeline-current");
-      expect(currentPipeline).toHaveTextContent("test-pipeline");
-      expect(nockGraph.isDone()).toBeFalsy();
-      expect(nockPipelineGraph.isDone()).toBeTruthy(); // specific graph endpoint was called
-
-      const nodeSelect = getByTestId("node-select");
-      const input = within(nodeSelect).getByRole(
-        "combobox"
-      ) as HTMLInputElement;
-      expect(input).toBeEmptyDOMElement();
-    });
-
-    it("should set focus-node from url parameter", async () => {
-      window.history.replaceState(null, "", "/?focus-node=test-app");
-
-      const nockAppNode = nock("http://localhost")
-        .get("/api/node/test-app")
-        .reply(200, {
-          node_id: "test-app",
-          node_type: "streaming-app",
-          info: [],
-        });
-
-      const { findByTestId, getByTestId } = renderWithClient(<App />);
-
-      expect(currentPath()).toBe("/?focus-node=test-app");
-
-      await findByTestId("graph");
-
-      const currentPipeline = getByTestId("pipeline-current");
-      expect(
-        within(currentPipeline).getByText("all pipelines")
-      ).toBeInTheDocument();
-
-      const nodeSelect = getByTestId("node-select");
-      const input = within(nodeSelect).getByRole(
-        "combobox"
-      ) as HTMLInputElement;
-      await waitFor(() => expect(input).toHaveValue("test-app-name"));
-      expect(nockAppNode.isDone()).toBeTruthy();
-    });
-
-    it("should render without url parameters", async () => {
-      window.history.replaceState(null, "", "/");
-
-      const { getByTestId, findByTestId } = renderWithClient(<App />);
-
-      expect(currentPath()).toBe("/");
-
-      await findByTestId("graph");
-
-      // check pipeline set to all
-      const currentPipeline = getByTestId("pipeline-current");
-      expect(currentPipeline).toHaveTextContent("all pipelines");
-
-      // check focus-node empty
-      const nodeSelect = getByTestId("node-select");
-      const input = within(nodeSelect).getByRole(
-        "combobox"
-      ) as HTMLInputElement;
-      expect(input).toBeEmptyDOMElement();
-    });
-
-    it("should update focus-node & pipeline parameters", async () => {
-      window.history.replaceState(null, "", "/?pipeline=test-pipeline");
-
-      // render App
-      const {
-        getByTestId,
-        findByRole,
-        getByRole,
-        findByTestId,
-        findAllByTestId,
-      } = renderWithClient(<App />);
-
-      await findByTestId("graph");
-      const nodeSelect = getByTestId("node-select");
-      const input = within(nodeSelect).getByRole(
-        "combobox"
-      ) as HTMLInputElement;
-      expect(input).toBeEmptyDOMElement();
-
-      const nockAppNode = nock("http://localhost")
-        .get("/api/node/test-app")
-        .reply(200, {
-          node_id: "test-app",
-          node_type: "streaming-app",
-          info: [],
-        });
-
-      const nockTopicNode = nock("http://localhost")
-        .get("/api/node/test-topic")
-        .reply(200, {
-          node_id: "test-topic",
-          node_type: "topic",
-          info: [],
-        });
-      expect(nockAppNode.isDone()).toBeFalsy();
-      expect(nockTopicNode.isDone()).toBeFalsy();
-
-      // -- set focus-node through UI
-      act(() => {
-        fireEvent.change(input, { target: { value: "test-app-name" } });
-      });
-      expect(input).toHaveValue("test-app-name");
-
-      // -- open the search dropdown
-      const trigger = nodeSelect.lastElementChild;
-      expect(trigger).not.toBeNull();
-      fireEvent.mouseDown(trigger!);
-
-      let options = await findAllByTestId("node-option");
-      expect(options).toHaveLength(1);
-      act(() => {
-        fireEvent.click(options[0]);
-      });
-
-      // -- check result: pipeline should be present
-      expect(currentPath()).toBe(
-        "/?pipeline=test-pipeline&focus-node=test-app"
-      );
-      await waitFor(() => {
-        expect(nockAppNode.isDone()).toBeTruthy();
-      });
-
-      // -- open the search dropdown
-      fireEvent.mouseDown(trigger!);
-
-      // -- update focus-node through UI
-      fireEvent.change(input, { target: { value: "test-topic-name" } });
-      expect(input).toHaveValue("test-topic-name");
-
-      options = await findAllByTestId("node-option");
-      fireEvent.click(options[0]);
-      await waitFor(() => {
-        expect(input).toHaveValue("test-topic");
-
-        // -- check focus-node updated, pipeline still present
-        expect(currentPath()).toBe(
-          "/?pipeline=test-pipeline&focus-node=test-topic"
-        );
-        expect(nockTopicNode.isDone()).toBeTruthy();
-      });
-
-      // -- (re-)set pipeline through UI
-      const currentPipeline = getByTestId("pipeline-current");
-      fireEvent.mouseOver(currentPipeline);
-      await findByRole("menu");
-
-      await waitFor(() => {
-        const pipeline = within(getByRole("menu")).getByText("all pipelines");
-        expect(pipeline).toBeInTheDocument();
-        fireEvent.click(pipeline);
-      });
-      expect(currentPath()).toBe("/");
-    });
-
-    it("should redirect to all pipelines if pipeline is not found", async () => {
-      const nockPipeline = nock("http://localhost")
-        .persist(true)
-        .get(`/api/graph?pipeline_name=doesnt-exist`)
-        .reply(404, { detail: "Pipeline 'doesnt-exist' not found" });
-
-      const nockUpdate = nock("http://localhost")
-        .post(`/api/update`)
-        .reply(200, "null");
-
-      window.history.replaceState(null, "", "/?pipeline=doesnt-exist");
-
-      const { findByTestId, findByText } = renderWithClient(<App />);
-
-      expect(currentPath()).toBe("/?pipeline=doesnt-exist");
-
-      await findByText("Pipeline 'doesnt-exist' not found");
-      await findByTestId("graph");
-
-      const currentPipeline = await findByTestId("pipeline-current");
-      expect(
-        within(currentPipeline).getByText("all pipelines")
-      ).toBeInTheDocument();
-      await waitFor(() => {
-        expect(nockPipeline.isDone()).toBeTruthy();
-        expect(nockUpdate.isDone()).toBeTruthy();
-      });
-
-      expect(currentPath()).toBe("/");
-      await findByTestId("graph");
-    });
-
-    it("should update and retry if pipeline is not found", async () => {
-      const nockPipeline404 = nock("http://localhost")
-        .get(`/api/graph?pipeline_name=avail-after-scrape`)
-        .reply(404);
-
-      const nockPipeline200 = mockBackendGraph(false, "avail-after-scrape");
-
-      const nockUpdate = nock("http://localhost")
-        .post(`/api/update`)
-        .reply(200, "null");
-
-      window.history.replaceState(null, "", "/?pipeline=avail-after-scrape");
-
-      const { getByTestId, findByTestId } = renderWithClient(<App />);
-
-      expect(currentPath()).toBe("/?pipeline=avail-after-scrape");
-
-      await findByTestId("graph");
-
-      await waitFor(() => {
-        expect(nockUpdate.isDone()).toBeTruthy();
-        expect(nockPipeline404.isDone()).toBeTruthy();
-        expect(nockPipeline200.isDone()).toBeTruthy();
-      });
-      await waitFor(() => {
-        const currentPipeline = getByTestId("pipeline-current");
-        expect(
-          within(currentPipeline).getByText("avail-after-scrape")
-        ).toBeInTheDocument();
-      });
-
-      expect(currentPath()).toBe("/?pipeline=avail-after-scrape");
-    });
-
-    it("should persist metrics refresh interval across page reloads", async () => {
-      const { findByRole, findByText, findByTestId, rerender } =
-        renderWithClient(<App />);
-
-      await findByTestId("graph");
-
-      const metricsMenu = await findByText("Metrics refresh:");
-      const anchor = metricsMenu.lastElementChild as HTMLAnchorElement;
-      expect(anchor).toHaveTextContent("30s");
-      expect(window.localStorage.getItem("metrics-interval")).toBe("30");
-
-      act(() => {
-        fireEvent.mouseOver(anchor);
-      });
-
-      const metricsSelect = await findByRole("menu");
-      const intervalOff = within(metricsSelect).getByText("off");
-      expect(intervalOff).toBeInTheDocument();
-      fireEvent.click(intervalOff);
-      expect(anchor).toHaveTextContent("off");
-
-      expect(window.localStorage.getItem("metrics-interval")).toBe("0");
-
-      // reload page: window.location.reload() doesn't work in test
-      rerender(<App />);
-      await findByTestId("graph");
-      expect(anchor).toHaveTextContent("off");
-    });
-
-    it("should not fetch metrics if interval is set to 'off'", async () => {
-      const nockMetrics = nock("http://localhost")
-        .get("/api/metrics")
-        .reply(200, []);
-
-      // set metrics refresh interval to 'off'
-      window.localStorage.setItem("metrics-interval", "0");
-
-      const { findByTestId, getByText } = renderWithClient(<App />);
-
-      await findByTestId("graph");
-
-      const metricsSelect = getByText("Metrics refresh:");
-      const anchor = metricsSelect.lastElementChild as HTMLAnchorElement;
-      expect(anchor).toHaveTextContent("off");
-      // verify metrics haven't been refreshed
-      expect(nockMetrics.isDone()).toBeFalsy();
-    });
-
-    it("should not show metrics loading spinner if interval is set to 'off'", async () => {
-      // set metrics refresh interval to 'off'
-      window.localStorage.setItem("metrics-interval", "0");
-
-      const { findByTestId, queryByTestId } = renderWithClient(<App />);
-
-      await findByTestId("graph");
-
-      // The metrics spinner should not be spinning
-      const metricsSpinner = queryByTestId("metrics-spinner");
-      expect(metricsSpinner).not.toBeInTheDocument();
-    });
+    const update = api().post("/api/update").reply(200, "null");
+    renderApp("/?pipeline=missing");
+
+    await screen.findByText("Pipeline 'missing' not found");
+    await screen.findByTestId("graph");
+    expect(update.isDone()).toBe(true);
+    expect(currentPath()).toBe("/");
+    expect(pipelineSelect()).toHaveTextContent("All pipelines");
+  });
+
+  it("should update and retry if a pipeline is not found", async () => {
+    mockMetrics();
+    api().get("/api/graph?pipeline_name=new").reply(404);
+    mockGraph("new");
+    const update = api().post("/api/update").reply(200, "null");
+    renderApp("/?pipeline=new");
+
+    await screen.findByTestId("graph");
+    expect(update.isDone()).toBe(true);
+    expect(currentPath()).toBe("/?pipeline=new");
+    expect(pipelineSelect()).toHaveTextContent("new");
+  });
+
+  it("should show an error if the graph can't be loaded", async () => {
+    mockMetrics();
+    api().get("/api/graph").reply(500);
+    renderApp("/");
+    expect(await screen.findByText("Could not load the graph"))
+      .toBeInTheDocument();
+  });
+
+  it("should remember that metrics are off and not fetch them", async () => {
+    mockMetrics();
+    mockGraph();
+    const { unmount } = renderApp("/");
+    await screen.findByTestId("graph");
+    fireEvent.click(screen.getByTestId("settings-button"));
+    fireEvent.click(await screen.findByRole("radio", { name: "Off" }));
+    expect(localStorage.getItem("metrics-interval")).toBe("0");
+    unmount();
+
+    nock.removeInterceptor({ hostname: "localhost", path: "/api/metrics" });
+    const metrics = mockMetrics();
+    mockGraph();
+    renderApp("/");
+    await screen.findByTestId("graph");
+    await waitFor(() =>
+      expect(screen.queryByTestId("metrics-progress")).not.toBeInTheDocument()
+    );
+    expect(metrics.isDone()).toBe(false);
   });
 });

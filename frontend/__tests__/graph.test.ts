@@ -179,7 +179,8 @@ describe("renderer", () => {
   it("should follow the view without waiting for a frame", () => {
     const [still, motion] = [0, 1].map(() => document.createElement("canvas"));
     const model = build({ a: {}, b: { x: 500 } }, [["a", "b"]]);
-    const renderer = new GraphRenderer(still, motion, model, lightTheme);
+    const renderer = new GraphRenderer(still, motion, model);
+    renderer.setTheme(lightTheme);
     renderer.setActiveEdges(new Set(["a->b"]));
     renderer.setSize(800, 600);
 

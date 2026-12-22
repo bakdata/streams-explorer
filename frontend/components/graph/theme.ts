@@ -34,3 +34,26 @@ export const lightTheme: GraphTheme = {
   failedText: "#cf1322",
   failedGlow: "#cf13222e",
 };
+
+export const darkTheme: GraphTheme = {
+  nodes: {
+    unknown: "#4b5565",
+    running: "#3f9a5a",
+    paused: "#6b7280",
+    failed: "#ff4d4f",
+    topic: "#41608f",
+    "error-topic": "#343d4d",
+    connector: "#6b55a8",
+    other: "#5b6b82",
+  },
+  edge: "#3d4757",
+  activeEdge: "#4d6c99",
+  arrow: "#6f7f96",
+  dot: "#6ea8fe",
+  text: "#e5e9f0",
+  halo: "#0f131aee",
+  outline: "#ffffff",
+  failed: "#cf1322",
+  failedText: "#ff7875",
+  failedGlow: "#ff4d4f40",
+};

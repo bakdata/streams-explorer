@@ -1,0 +1,5 @@
+.icon {
+  flex: none;
+  border-radius: 25%;
+  background: var(--icon-tile);
+}
