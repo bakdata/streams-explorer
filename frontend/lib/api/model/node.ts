@@ -11,4 +11,5 @@ export interface Node {
   node_type: string;
   x?: number | null;
   y?: number | null;
+  pipelines?: string[];
 }

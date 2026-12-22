@@ -14,6 +14,7 @@ class Node(BaseModel):
     node_type: str
     x: float | None = Field(default=None)
     y: float | None = Field(default=None)
+    pipelines: list[str] = Field(default_factory=list)
 
 
 class Metric(BaseModel):

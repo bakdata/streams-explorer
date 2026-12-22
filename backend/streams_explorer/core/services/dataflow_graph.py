@@ -34,6 +34,13 @@ class NodeDataFields(StrEnum):
     LABEL = "label"
 
 
+POINTS_PER_INCH = 72
+CARD_HEIGHT = 52
+CARD_MIN_WIDTH = 170
+CARD_PADDING = 64
+CHARACTER_WIDTH = 8
+
+
 class DataFlowGraph:
     def __init__(
         self, metric_provider: type[MetricProvider], kafka: KafkaAdminClient
@@ -174,13 +181,20 @@ class DataFlowGraph:
             raise PipelineNotFound()
         # caching
         if pipeline_name not in self.json_pipelines:
-            self.json_pipelines[pipeline_name] = await self.__get_positioned_json_graph(
-                self.pipelines[pipeline_name]
+            self.json_pipelines[pipeline_name] = self.__add_pipelines(
+                await self.__get_positioned_json_graph(self.pipelines[pipeline_name])
             )
         return self.json_pipelines[pipeline_name]
 
     async def get_positioned_graph(self) -> dict:
-        return await self.__get_positioned_json_graph(self.graph)
+        return self.__add_pipelines(await self.__get_positioned_json_graph(self.graph))
+
+    def __add_pipelines(self, json_graph: dict) -> dict:
+        for node in json_graph["nodes"]:
+            node["pipelines"] = sorted(
+                name for name, graph in self.pipelines.items() if node["id"] in graph
+            )
+        return json_graph
 
     async def get_metrics(self) -> list[Metric]:
         if self.metric_provider is not None:
@@ -355,9 +369,31 @@ class DataFlowGraph:
         return subgraphs
 
     @staticmethod
+    def __get_layout_graph(graph: nx.Graph) -> nx.DiGraph:
+        """Give every node the size of its card in the frontend."""
+        layout = nx.DiGraph()
+        for name, data in graph.nodes(data=True):
+            label = data.get(NodeDataFields.LABEL.value, name)
+            width = max(CARD_MIN_WIDTH, len(label) * CHARACTER_WIDTH + CARD_PADDING)
+            layout.add_node(
+                name,
+                label="",
+                shape="box",
+                fixedsize="true",
+                width=width / POINTS_PER_INCH,
+                height=CARD_HEIGHT / POINTS_PER_INCH,
+            )
+        layout.add_edges_from(graph.edges)
+        return layout
+
+    @staticmethod
     async def __get_positioned_json_graph(graph: nx.Graph) -> dict:
         subgraphs = DataFlowGraph.__extract_independent_graph_components(graph)
-        pos = graphviz_layout(graph, prog="dot", args=settings.graph.layout_arguments)
+        pos = graphviz_layout(
+            DataFlowGraph.__get_layout_graph(graph),
+            prog="dot",
+            args=settings.graph.layout_arguments,
+        )
         x = {n: p[0] for n, p in pos.items()}
         y = {n: p[1] for n, p in pos.items()}
         nx.set_node_attributes(graph, x, "x")

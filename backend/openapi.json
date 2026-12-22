@@ -496,6 +496,13 @@
               }
             ],
             "title": "Y"
+          },
+          "pipelines": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pipelines"
           }
         },
         "type": "object",
