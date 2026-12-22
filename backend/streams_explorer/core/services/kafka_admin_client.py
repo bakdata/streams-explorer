@@ -1,7 +1,7 @@
 import concurrent.futures
 from typing import Any
 
-from cachetools.func import ttl_cache
+from cachetools import TTLCache, cachedmethod
 from confluent_kafka.admin import (
     AdminClient,
     ConfigEntry,
@@ -17,6 +17,9 @@ class KafkaAdminClient:
     def __init__(self) -> None:
         self._enabled: bool = settings.kafka.enable
         self._client: AdminClient
+        self._topic_names_cache = TTLCache(
+            maxsize=1, ttl=settings.kafka.topic_names_cache.ttl
+        )
         self.__connect()
 
     @property
@@ -52,7 +55,7 @@ class KafkaAdminClient:
             return None
         return metadata.partitions
 
-    @ttl_cache(maxsize=1, ttl=settings.kafka.topic_names_cache.ttl)
+    @cachedmethod(lambda self: self._topic_names_cache)
     def get_all_topic_names(self) -> set[str]:
         return set(self._client.list_topics().topics.keys())
 
