@@ -36,7 +36,7 @@
     "jsdom": "^31.3.0",
     "mock-socket": "^9.1.5",
     "nock": "^14.0.17",
-    "orval": "^8.22.0",
+    "orval": "^8.53.0",
     "oxlint": "^1.99.0",
     "react-test-renderer": "^17.0.2",
     "typescript": "^5.9.3",
