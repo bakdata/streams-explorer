@@ -1,0 +1,83 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+      exclude:
+        - "bakdata/ci-templates*"
+    groups:
+      ci-templates:
+        patterns:
+          - "bakdata/ci-templates*"
+      actions:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    commit-message:
+      prefix: "ci"
+
+  - package-ecosystem: "uv"
+    directory: "/backend"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    versioning-strategy: "increase-if-necessary"
+    groups:
+      backend-production:
+        dependency-type: "production"
+        # 0.x versions can break in minor bumps, so we review them individually
+        exclude-patterns:
+          - "fastapi"
+          - "loguru"
+          - "uvicorn"
+        update-types:
+          - "minor"
+          - "patch"
+      backend-development:
+        dependency-type: "development"
+        exclude-patterns:
+          - "ruff"
+        update-types:
+          - "minor"
+          - "patch"
+    commit-message:
+      prefix: "build"
+      prefix-development: "chore"
+      include: "scope"
+
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    # major versions wait for the frontend modernization
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+    groups:
+      frontend-production:
+        dependency-type: "production"
+        update-types:
+          - "minor"
+          - "patch"
+      frontend-development:
+        dependency-type: "development"
+        # updates need a regenerated API client
+        exclude-patterns:
+          - "orval"
+        update-types:
+          - "minor"
+          - "patch"
+    commit-message:
+      prefix: "build"
+      prefix-development: "chore"
+      include: "scope"
