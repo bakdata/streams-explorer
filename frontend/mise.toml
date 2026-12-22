@@ -3,3 +3,7 @@ _.path = ["{{config_root}}/node_modules/.bin"]
 
 [deps.npm]
 auto = true
+
+[skills.playwright-cli]
+source = "github:microsoft/playwright-cli"
+ref = "v0.1.27"

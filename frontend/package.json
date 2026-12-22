@@ -9,6 +9,7 @@
     "prod": "next start",
     "test": "jest --watch",
     "test:ci": "jest --ci",
+    "test:e2e": "playwright test",
     "generate-fetcher": "orval --config orval.config.ts"
   },
   "dependencies": {
@@ -27,6 +28,7 @@
     "typescript": "^4.4.4"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^5.15.0",
     "@testing-library/react": "^12.1.2",
     "@testing-library/user-event": "^13.5.0",
