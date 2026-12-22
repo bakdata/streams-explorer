@@ -5,14 +5,11 @@ from time import sleep
 import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
-from kubernetes_asyncio.client import (
-    EventsV1Event,
-    V1CronJob,
-    V1Deployment,
-    V1ObjectMeta,
-    V1ObjectReference,
-    V1StatefulSet,
-)
+from lightkube.models.batch_v1 import CronJobSpec, JobTemplateSpec
+from lightkube.models.core_v1 import ObjectReference
+from lightkube.models.meta_v1 import ObjectMeta
+from lightkube.resources.apps_v1 import Deployment, StatefulSet
+from lightkube.resources.batch_v1 import CronJob
 from pytest import MonkeyPatch
 from pytest_mock import MockerFixture
 
@@ -24,8 +21,12 @@ from streams_explorer.core.client_manager import ClientManager
 from streams_explorer.core.config import API_PREFIX, settings
 from streams_explorer.core.k8s_app import K8sObject
 from streams_explorer.core.services.kafkaconnect import KafkaConnect
-from streams_explorer.core.services.kubernetes import K8sDeploymentUpdate, K8sEvent
-from streams_explorer.models.k8s import K8sDeploymentUpdateType, K8sEventType, K8sReason
+from streams_explorer.core.services.kubernetes import (
+    Event,
+    K8sDeploymentUpdate,
+    K8sEvent,
+)
+from streams_explorer.models.k8s import K8sDeploymentUpdateType, K8sReason
 from streams_explorer.streams_explorer import StreamsExplorer
 from tests.utils import get_streaming_app_deployment
 
@@ -62,16 +63,21 @@ class TestApplication:
         assert response.content.decode() == ""
 
     @pytest.fixture()
-    def deployments(self) -> list[V1Deployment]:
+    def deployments(self) -> list[Deployment]:
         return [APP1, APP2, APP3]
 
     @pytest.fixture()
-    def stateful_sets(self) -> list[V1StatefulSet]:
+    def stateful_sets(self) -> list[StatefulSet]:
         return []
 
     @pytest.fixture()
-    def cron_jobs(self) -> list[V1CronJob]:
-        return [V1CronJob(metadata=V1ObjectMeta(name="test"))]
+    def cron_jobs(self) -> list[CronJob]:
+        return [
+            CronJob(
+                metadata=ObjectMeta(name="test"),
+                spec=CronJobSpec(jobTemplate=JobTemplateSpec(), schedule="* * * * *"),
+            )
+        ]
 
     @pytest.mark.asyncio
     async def test_update_every_x_seconds(
@@ -239,27 +245,27 @@ class TestApplication:
                     type=K8sDeploymentUpdateType.ADDED, object=deployment
                 )
                 await self.handle_deployment_update(update)
-            object = EventsV1Event(
-                type=K8sEventType.NORMAL,
+            object = Event(
+                type="Normal",
                 reason=K8sReason.STARTED,
-                regarding=V1ObjectReference(
-                    field_path="spec.containers{streaming-app2}",
+                regarding=ObjectReference(
+                    fieldPath="spec.containers{streaming-app2}",
                     namespace="test-namespace",
                 ),
-                event_time=datetime.datetime.now(),
+                eventTime=datetime.datetime.now(),
             )
-            event = K8sEvent(type=K8sEventType.NORMAL, object=object)
+            event = K8sEvent(object)
             await self.handle_event(event)
-            object = EventsV1Event(
-                type=K8sEventType.WARNING,
+            object = Event(
+                type="Warning",
                 reason=K8sReason.BACKOFF,
-                regarding=V1ObjectReference(
-                    field_path="spec.containers{streaming-app3}",
+                regarding=ObjectReference(
+                    fieldPath="spec.containers{streaming-app3}",
                     namespace="test-namespace",
                 ),
-                event_time=datetime.datetime.now(),
+                eventTime=datetime.datetime.now(),
             )
-            event = K8sEvent(type=K8sEventType.WARNING, object=object)
+            event = K8sEvent(object)
             await self.handle_event(event)
 
         mocker.patch.object(StreamsExplorer, "setup")
@@ -304,7 +310,7 @@ class TestApplication:
                     deployment = APP1
                     assert deployment.status
                     deployment.status.replicas = 10
-                    deployment.status.ready_replicas = 0
+                    deployment.status.readyReplicas = 0
                     update = K8sDeploymentUpdate(
                         type=K8sDeploymentUpdateType.MODIFIED, object=deployment
                     )
@@ -321,16 +327,16 @@ class TestApplication:
                     )
 
                     # pod restarting
-                    object = EventsV1Event(
-                        type=K8sEventType.NORMAL,
+                    object = Event(
+                        type="Normal",
                         reason=K8sReason.STARTED,
-                        regarding=V1ObjectReference(
-                            field_path="spec.containers{streaming-app3}",
+                        regarding=ObjectReference(
+                            fieldPath="spec.containers{streaming-app3}",
                             namespace="test-namespace",
                         ),
-                        event_time=datetime.datetime.now(),
+                        eventTime=datetime.datetime.now(),
                     )
-                    event = K8sEvent(type=K8sEventType.NORMAL, object=object)
+                    event = K8sEvent(object)
                     await streams_explorer.handle_event(event)
                     assert update_clients_delta.call_count == 7
                     assert (

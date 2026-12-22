@@ -41,8 +41,6 @@ class GraphSettings(BaseModel):
 
 
 class K8sDeploymentSettings(BaseModel):
-    cluster: bool
-    context: str | None = None
     namespaces: list[str]
 
 

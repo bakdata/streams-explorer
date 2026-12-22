@@ -24,12 +24,6 @@ class K8sDeploymentUpdateType(StrEnum):
     DELETED = "DELETED"
 
 
-# Documentation: https://github.com/tomplus/kubernetes_asyncio/blob/11c3eb4d50ae822545572aa7b8c15f7153f65a1c/kubernetes_asyncio/docs/EventsV1Event.md
-class K8sEventType(StrEnum):
-    NORMAL = "Normal"
-    WARNING = "Warning"
-
-
 class K8sReason(StrEnum):
     UNKNOWN = "Unknown"
 
@@ -47,10 +41,5 @@ class K8sReason(StrEnum):
     PULLED = "Pulled"
 
     @staticmethod
-    def from_str(reason: str) -> K8sReason:
-        try:
-            return K8sReason[reason.upper()]
-        except KeyError as e:
-            raise NotImplementedError(
-                f"Kubernetes event reason '{reason}' is unknown"
-            ) from e
+    def from_str(reason: str) -> K8sReason | None:
+        return K8sReason.__members__.get(reason.upper())

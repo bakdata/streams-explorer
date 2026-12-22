@@ -12,12 +12,12 @@ def plugin_settings(settings: Settings) -> dict:
 def test_plugin_keys_from_env(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("SE_MYTOOL__url", "http://mytool")
     monkeypatch.setenv("SE_MYTOOL__retries", "3")
-    monkeypatch.setenv("SE_K8S__deployment__cluster", "true")
+    monkeypatch.setenv("SE_KAFKACONNECT__update_interval", "60")
 
     settings = Settings()
 
     assert plugin_settings(settings) == {"url": "http://mytool", "retries": 3}
-    assert settings.k8s.deployment.cluster is True
+    assert settings.kafkaconnect.update_interval == 60
 
 
 def test_nested_plugin_key_overrides_whole_value(monkeypatch: pytest.MonkeyPatch):

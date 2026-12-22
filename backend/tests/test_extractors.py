@@ -1,19 +1,10 @@
 from pathlib import Path
 
 import pytest
-from kubernetes_asyncio.client import (
-    V1Container,
-    V1CronJob,
-    V1CronJobSpec,
-    V1EnvVar,
-    V1Job,
-    V1JobSpec,
-    V1JobTemplateSpec,
-    V1ObjectMeta,
-    V1OwnerReference,
-    V1PodSpec,
-    V1PodTemplateSpec,
-)
+from lightkube.models.batch_v1 import CronJobSpec, JobSpec, JobTemplateSpec
+from lightkube.models.core_v1 import Container, EnvVar, PodSpec, PodTemplateSpec
+from lightkube.models.meta_v1 import ObjectMeta, OwnerReference
+from lightkube.resources.batch_v1 import CronJob, Job
 from pytest_mock import MockerFixture
 
 from streams_explorer.core.config import settings
@@ -78,7 +69,7 @@ extractor_file_3 = """from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from kubernetes_asyncio.client import V1CronJob, V1Job
+from lightkube.resources.batch_v1 import CronJob, Job
 from streams_explorer.models.k8s import K8sConfig
 from streams_explorer.core.extractor.extractor import (
     ProducerAppExtractor,
@@ -95,10 +86,10 @@ class TestMultipleExtractor(StreamsAppExtractor, ProducerAppExtractor):
     def on_streaming_app_delete(self, config: K8sConfig) -> None:
         pass
 
-    def on_job_parsing(self, job: V1Job) -> K8sAppJob | None:
+    def on_job_parsing(self, job: Job) -> K8sAppJob | None:
         pass
 
-    def on_cron_job_parsing(self, cron_job: V1CronJob) -> K8sAppCronJob | None:
+    def on_cron_job_parsing(self, cron_job: CronJob) -> K8sAppCronJob | None:
         pass
 """
 
@@ -435,17 +426,17 @@ class TestExtractors:
 
         extractor = StreamsBootstrapProducer()
         env = [
-            V1EnvVar(name="ENV_PREFIX", value="APP_"),
-            V1EnvVar(name="APP_OUTPUT_TOPIC", value="test-files-import-topic"),
+            EnvVar(name="ENV_PREFIX", value="APP_"),
+            EnvVar(name="APP_OUTPUT_TOPIC", value="test-files-import-topic"),
         ]
-        container = V1Container(name="test-container", env=env)
-        pod_spec = V1PodSpec(containers=[container])
-        pod_template_spec = V1PodTemplateSpec(spec=pod_spec)
-        job_spec = V1JobSpec(template=pod_template_spec, selector=None)
-        job_template = V1JobTemplateSpec(spec=job_spec)
-        spec = V1CronJobSpec(job_template=job_template, schedule="* * * * *")
+        container = Container(name="test-container", env=env)
+        pod_spec = PodSpec(containers=[container])
+        pod_template_spec = PodTemplateSpec(spec=pod_spec)
+        job_spec = JobSpec(template=pod_template_spec, selector=None)
+        job_template = JobTemplateSpec(spec=job_spec)
+        spec = CronJobSpec(jobTemplate=job_template, schedule="* * * * *")
         name = "test-files-import"
-        metadata = V1ObjectMeta(
+        metadata = ObjectMeta(
             name=name,
             annotations={
                 "deployment.kubernetes.io/revision": "1",
@@ -458,17 +449,17 @@ class TestExtractors:
             },
             namespace="test-namespace",
         )
-        cron_job = V1CronJob(metadata=metadata, spec=spec)
+        cron_job = CronJob(metadata=metadata, spec=spec)
         app_cron_job = extractor.on_cron_job_parsing(cron_job)
         assert isinstance(app_cron_job, K8sAppCronJob), "should extract CronJob"
 
-        job = V1Job(metadata=metadata, spec=job_spec)
+        job = Job(metadata=metadata, spec=job_spec)
         app_job = extractor.on_job_parsing(job)
         assert isinstance(app_job, K8sAppJob), "should extract Job"
 
-        metadata.owner_references = [
-            V1OwnerReference(
-                name=name, api_version="v1", kind="CronJob", uid="123456789abc"
+        metadata.ownerReferences = [
+            OwnerReference(
+                name=name, apiVersion="v1", kind="CronJob", uid="123456789abc"
             )
         ]
         assert not extractor.on_job_parsing(job), (
