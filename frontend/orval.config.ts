@@ -9,11 +9,11 @@ export default defineConfig({
       target: "./lib/api/fetchers.ts",
       schemas: "./lib/api/model",
       client: "react-query",
-      httpClient: "axios",
+      httpClient: "fetch",
       override: {
-        mutator: {
-          path: "./lib/mutator.ts",
-          name: "customInstance",
+        fetch: {
+          includeHttpResponseReturnType: false,
+          forceSuccessResponse: true,
         },
       },
     },
