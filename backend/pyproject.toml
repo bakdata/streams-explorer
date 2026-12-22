@@ -43,9 +43,8 @@ start = "main:start"
 [dependency-groups]
 dev = [
   "ruff>=0.17.7,<0.18",
-  "pytest>=9,<10",
+  "pytest>=9.2,<10",
   "pytest-asyncio>=1.5,<2",
-  "pytest-clarity>=1.0.1,<2",
   "pytest-cov>=7,<8",
   "pytest-mock>=3.17,<4",
   "ty>=1.4.0",
@@ -64,6 +63,9 @@ include = ["streams_explorer", "tests", "main.py", "create_openapi_docs.py"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_default_fixture_loop_scope = "function"
+verbosity_assertions = 1
+truncation_limit_lines = 0
+truncation_limit_chars = 0
 
 [tool.ruff]
 output-format = "grouped"
