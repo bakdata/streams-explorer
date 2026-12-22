@@ -1,6 +1,6 @@
 from cachetools import TTLCache, cachedmethod
 from fastapi import WebSocket
-from kubernetes_asyncio.client import V1CronJob, V1Job
+from lightkube.resources.batch_v1 import CronJob, Job
 from loguru import logger
 
 from streams_explorer.core.client_manager import ClientManager
@@ -150,15 +150,16 @@ class StreamsExplorer:
 
     async def handle_deployment_update(self, update: K8sDeploymentUpdate) -> None:
         item = update["object"]
+        assert item.metadata
         logger.info(
             f"{item.metadata.namespace} {item.__class__.__name__} {update['type']}: {item.metadata.name}"
         )
 
         app: K8sApp | None = None
         match item:
-            case V1Job():
+            case Job():
                 app = extractor_container.on_job(item)
-            case V1CronJob():
+            case CronJob():
                 app = extractor_container.on_cron_job(item)
             case _:
                 app = K8sApp.factory(item)
@@ -182,12 +183,14 @@ class StreamsExplorer:
             "{} {} ({})",
             event.id,
             event.object.reason,
-            event.type,
+            event.object.type,
         )
+        if (reason := event.reason) is None:
+            return
 
         # map event to application
         if app := self.applications.get(event.id):
-            app.state = event.reason
+            app.state = reason
             # app.note = event["note"] # TODO
             await self._update_clients_delta(app)
 

@@ -1,221 +1,211 @@
-from unittest.mock import AsyncMock, MagicMock, call
+import asyncio
+import json
+from collections.abc import AsyncIterator, Callable
 
+import httpx2
 import pytest
-from kubernetes_asyncio.client import ApiException, V1Deployment, V1DeploymentList
-from pytest_mock import MockFixture
+import pytest_asyncio
+from lightkube import AsyncClient, KubeConfig
+from lightkube.config.models import Cluster, User
+from pytest_mock import MockerFixture
 
-from streams_explorer.core.services.kubernetes import K8sResource, Kubernetes
+from streams_explorer.core.services import kubernetes as kubernetes_module
+from streams_explorer.core.services.kubernetes import Kubernetes
+from streams_explorer.core.services.metric_providers import MetricProvider
+from streams_explorer.defaultlinker import DefaultLinker
+from streams_explorer.models.k8s import K8sReason
+from streams_explorer.streams_explorer import StreamsExplorer
+from tests.utils import get_streaming_app_deployment
+
+NAMESPACE = "test-namespace"
+EXPIRED = {
+    "type": "ERROR",
+    "object": {"kind": "Status", "code": 410, "message": "too old resource version"},
+}
+
+
+def deployment(name: str, version: str = "1") -> dict:
+    item = get_streaming_app_deployment(name, namespace=NAMESPACE).to_dict()
+    item["metadata"]["resourceVersion"] = version
+    return item
+
+
+def pod_event(reason: str, version: str = "1") -> dict:
+    return {
+        "metadata": {"name": f"app1.{version}", "resourceVersion": version},
+        "eventTime": None,
+        "reason": reason,
+        "type": "Normal",
+        "regarding": {
+            "namespace": NAMESPACE,
+            "fieldPath": "spec.containers{app1}",
+        },
+    }
+
+
+class FakeApi:
+    """Answers with the scripted lists and watches, then keeps the watch open."""
+
+    def __init__(self) -> None:
+        self.lists: dict[str, list[list[dict]]] = {}
+        self.watches: dict[str, list[list[dict] | Exception | int]] = {}
+        self.watched_versions: list[str] = []
+        self.idle = asyncio.Event()
+
+    async def __call__(self, request: httpx2.Request) -> httpx2.Response:
+        plural = request.url.path.rsplit("/", 1)[-1]
+        if "watch" not in request.url.params:
+            lists = self.lists.get(plural, [[]])
+            items = lists.pop(0) if len(lists) > 1 else lists[0]
+            return httpx2.Response(
+                200, json={"metadata": {"resourceVersion": "100"}, "items": items}
+            )
+
+        if watches := self.watches.get(plural):
+            self.watched_versions.append(request.url.params["resourceVersion"])
+            match watches.pop(0):
+                case Exception() as e:
+                    raise e
+                case int() as status_code:
+                    return httpx2.Response(status_code)
+                case events:
+                    return httpx2.Response(
+                        200, text="".join(json.dumps(e) + "\n" for e in events)
+                    )
+        if plural in self.watches:
+            self.idle.set()
+        await asyncio.Event().wait()
+        raise AssertionError
+
+
+@pytest_asyncio.fixture
+async def api() -> FakeApi:
+    return FakeApi()
+
+
+@pytest_asyncio.fixture
+async def explorer(
+    api: FakeApi, mocker: MockerFixture
+) -> AsyncIterator[StreamsExplorer]:
+    mocker.patch.object(Kubernetes, "namespaces", [NAMESPACE])
+    explorer = StreamsExplorer(DefaultLinker(), MetricProvider)
+    explorer.kubernetes.client = AsyncClient(
+        KubeConfig.from_one(cluster=Cluster(server="http://kubernetes"), user=User()),
+        transport=httpx2.MockTransport(api),
+    )
+    yield explorer
+    for task in explorer.kubernetes.tasks:
+        task.cancel()
 
 
 @pytest.fixture
-def kubernetes() -> Kubernetes:
-    kubernetes = Kubernetes(streams_explorer=MagicMock())
-    assert len(kubernetes.namespaces) == 1
-    return kubernetes
+def watch(api: FakeApi, explorer: StreamsExplorer, mocker: MockerFixture) -> Callable:
+    async def run() -> None:
+        sleep = asyncio.sleep
+        mocker.patch.object(kubernetes_module.asyncio, "sleep", lambda _: sleep(0))
+        await explorer.kubernetes.watch()
+        await asyncio.wait_for(api.idle.wait(), timeout=5)
+
+    return run
 
 
 @pytest.mark.asyncio
-async def test_watch(kubernetes: Kubernetes, mocker: MockFixture):
-    mock_kubernetes_asyncio_watch = mocker.patch(
-        "streams_explorer.core.services.kubernetes.kubernetes_asyncio.watch.Watch"
-    )
-    mock_watch_namespace = mocker.spy(kubernetes, "_Kubernetes__watch_namespace")
-
-    mock_Watch = AsyncMock()
-
-    mock_kubernetes_asyncio_watch.return_value = mock_Watch
-
-    await kubernetes.watch()
-
-    assert mock_kubernetes_asyncio_watch.call_count == 4
-    assert mock_kubernetes_asyncio_watch.call_args_list == [
-        call("V1Deployment"),
-        call("V1StatefulSet"),
-        call("V1Job"),
-        call("V1CronJob"),
-    ]
-    mock_Watch.__aenter__.assert_awaited()
-    assert mock_Watch.__aenter__.await_count == 4
-
-    assert mock_watch_namespace.call_count == 5
-    resources: list[str] = [
-        call.args[1].return_type.__name__
-        for call in mock_watch_namespace.call_args_list
-    ]
-    assert resources == [
-        "V1Deployment",
-        "V1StatefulSet",
-        "V1Job",
-        "V1CronJob",
-        "EventsV1Event",
+async def test_watch_updates(api: FakeApi, explorer: StreamsExplorer, watch: Callable):
+    api.lists["deployments"] = [[deployment("app1"), deployment("app2")]]
+    api.watches["deployments"] = [
+        [
+            {"type": "ADDED", "object": deployment("app3", "101")},
+            {"type": "DELETED", "object": deployment("app1", "102")},
+        ]
     ]
 
+    await watch()
 
+    assert explorer.applications.keys() == {
+        f"{NAMESPACE}/app2",
+        f"{NAMESPACE}/app3",
+    }
+    assert api.watched_versions == ["100"]
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        pytest.param([EXPIRED], id="expired"),
+        pytest.param(410, id="expired-http-status"),
+        pytest.param(401, id="unauthorized"),
+        pytest.param(500, id="server-error"),
+        pytest.param(httpx2.ConnectError("refused"), id="connection-refused"),
+    ],
+)
 @pytest.mark.asyncio
-async def test_watch_namespace(kubernetes: Kubernetes, mocker: MockFixture):
-    mock_stream = mocker.patch(
-        "streams_explorer.core.services.kubernetes.kubernetes_asyncio.watch.Watch.stream"
-    )
-    mock_watch_namespace = mocker.spy(kubernetes, "_Kubernetes__watch_namespace")
-
-    def mock_list_deployments() -> V1DeploymentList:
-        return V1DeploymentList()
-
-    async def mock_callback() -> None:
-        pass
-
-    await mock_watch_namespace(
-        "test-namespace",
-        K8sResource(
-            mock_list_deployments, return_type=V1Deployment, callback=mock_callback
-        ),
-    )
-
-    assert mock_stream.call_count == 1
-    assert mock_watch_namespace.call_count == 1
-
-
-@pytest.mark.asyncio
-async def test_watch_namespace_error(kubernetes: Kubernetes, mocker: MockFixture):
-    mock_kubernetes_asyncio_watch = mocker.patch(
-        "streams_explorer.core.services.kubernetes.kubernetes_asyncio.watch.Watch"
-    )
-    mock_watch_namespace = mocker.spy(kubernetes, "_Kubernetes__watch_namespace")
-
-    mock_kubernetes_asyncio_watch.return_value.__aenter__.side_effect = ApiException(
-        status=500, reason="Internal Server Error"
-    )
-
-    def mock_list_deployments() -> V1DeploymentList:
-        return V1DeploymentList()
-
-    async def mock_callback() -> None:
-        pass
-
-    with pytest.raises(ApiException) as e:
-        await mock_watch_namespace(
-            "test-namespace",
-            K8sResource(
-                mock_list_deployments, return_type=None, callback=mock_callback
-            ),
-        )
-        assert e.value.status == 500
-        assert e.value.reason == "Internal Server Error"
-
-    mock_kubernetes_asyncio_watch.return_value.__aenter__.side_effect = ApiException(
-        status=409,
-        reason="Expired",  # demo error, doesn't exist
-    )
-
-    with pytest.raises(ApiException) as e:
-        await mock_watch_namespace(
-            "test-namespace",
-            K8sResource(
-                mock_list_deployments, return_type=None, callback=mock_callback
-            ),
-        )
-        assert e.value.status == 409
-        assert e.value.reason == "Expired"
-
-
-@pytest.mark.asyncio
-async def test_watch_namespace_restart_expired(
-    kubernetes: Kubernetes, mocker: MockFixture
+async def test_watch_restart_removes_missed_deletion(
+    api: FakeApi,
+    explorer: StreamsExplorer,
+    watch: Callable,
+    failure: list[dict] | Exception | int,
 ):
-    mock_kubernetes_asyncio_watch = mocker.patch(
-        "streams_explorer.core.services.kubernetes.kubernetes_asyncio.watch.Watch"
-    )
-    mock_watch_namespace = mocker.spy(kubernetes, "_Kubernetes__watch_namespace")
+    api.lists["deployments"] = [
+        [deployment("app1"), deployment("app2")],
+        [deployment("app2"), deployment("app3")],
+    ]
+    api.watches["deployments"] = [failure]
 
-    mock_kubernetes_asyncio_watch.return_value.__aenter__.side_effect = ApiException(
-        status=410, reason="Expired: ..."
-    )
+    await watch()
 
-    def mock_list_deployments() -> V1DeploymentList:
-        return V1DeploymentList()
-
-    async def mock_callback() -> None:
-        pass
-
-    # watch is restarting due to expired watch
-    with pytest.raises(RecursionError) as e:
-        await mock_watch_namespace(
-            "test-namespace",
-            K8sResource(
-                mock_list_deployments, return_type=None, callback=mock_callback
-            ),
-        )
-        assert isinstance(e, RecursionError)
-    mock_watch_namespace.assert_called_with(
-        "test-namespace",
-        K8sResource(mock_list_deployments, return_type=None, callback=mock_callback),
-        resource_version=None,
-    )
+    assert explorer.applications.keys() == {
+        f"{NAMESPACE}/app2",
+        f"{NAMESPACE}/app3",
+    }
 
 
 @pytest.mark.asyncio
-async def test_watch_namespace_restart_expired_with_resource_version(
-    kubernetes: Kubernetes, mocker: MockFixture
+async def test_watch_restart_keeps_state_of_unchanged_app(
+    api: FakeApi, explorer: StreamsExplorer, watch: Callable, mocker: MockerFixture
 ):
-    mock_kubernetes_asyncio_watch = mocker.patch(
-        "streams_explorer.core.services.kubernetes.kubernetes_asyncio.watch.Watch"
-    )
-    mock_watch_namespace = mocker.spy(kubernetes, "_Kubernetes__watch_namespace")
+    update = mocker.spy(explorer, "_handle_app_update")
+    api.lists["deployments"] = [[deployment("app1")]]
+    api.watches["deployments"] = [[EXPIRED]]
 
-    mock_kubernetes_asyncio_watch.return_value.__aenter__.side_effect = ApiException(
-        status=410, reason="Expired: too old resource version: 123456789 (987654321)"
-    )
+    await watch()
 
-    def mock_list_deployments() -> V1DeploymentList:
-        return V1DeploymentList()
-
-    async def mock_callback() -> None:
-        pass
-
-    # watch is restarting due to expired watch
-    with pytest.raises(RecursionError):
-        await mock_watch_namespace(
-            "test-namespace",
-            K8sResource(
-                mock_list_deployments, return_type=None, callback=mock_callback
-            ),
-        )
-    mock_watch_namespace.assert_called_with(
-        "test-namespace",
-        K8sResource(mock_list_deployments, return_type=None, callback=mock_callback),
-        resource_version=987654321,
-    )
+    assert update.call_count == 1
 
 
 @pytest.mark.asyncio
-async def test_watch_namespace_restart_unauthorized(
-    kubernetes: Kubernetes, mocker: MockFixture
+async def test_failing_update_does_not_stop_watch(
+    api: FakeApi, explorer: StreamsExplorer, watch: Callable
 ):
-    mock_kubernetes_asyncio_watch = mocker.patch(
-        "streams_explorer.core.services.kubernetes.kubernetes_asyncio.watch.Watch"
-    )
-    mock_watch_namespace = mocker.spy(kubernetes, "_Kubernetes__watch_namespace")
+    broken = deployment("broken")
+    broken["spec"]["template"]["spec"]["containers"][0]["env"] = [
+        {"name": "LABELED_INPUT_TOPICS", "value": "not-a-label"}
+    ]
+    api.watches["deployments"] = [
+        [
+            {"type": "ADDED", "object": broken},
+            {"type": "ADDED", "object": deployment("app1")},
+        ]
+    ]
 
-    mock_kubernetes_asyncio_watch.return_value.__aenter__.side_effect = ApiException(
-        status=401, reason="Unauthorized: Unauthorized'"
-    )
+    await watch()
 
-    def mock_list_deployments() -> V1DeploymentList:
-        return V1DeploymentList()
+    assert explorer.applications.keys() == {f"{NAMESPACE}/app1"}
 
-    async def mock_callback() -> None:
-        pass
 
-    # watch is restarting due to unauthorized error
-    with pytest.raises(RecursionError) as e:
-        await mock_watch_namespace(
-            "test-namespace",
-            K8sResource(
-                mock_list_deployments, return_type=None, callback=mock_callback
-            ),
-        )
-        assert isinstance(e, RecursionError)
-    mock_watch_namespace.assert_called_with(
-        "test-namespace",
-        K8sResource(mock_list_deployments, return_type=None, callback=mock_callback),
-    )
+@pytest.mark.asyncio
+async def test_events_update_state(
+    api: FakeApi, explorer: StreamsExplorer, watch: Callable
+):
+    api.lists["deployments"] = [[deployment("app1")]]
+    api.watches["events"] = [
+        [
+            {"type": "ADDED", "object": pod_event("Pulled", "101")},
+            {"type": "ADDED", "object": pod_event("Unhealthy", "102")},
+            {"type": "ADDED", "object": pod_event("Started", "103")},
+            {"type": "DELETED", "object": pod_event("Pulled", "101")},
+        ]
+    ]
+
+    await watch()
+
+    assert explorer.applications[f"{NAMESPACE}/app1"].state is K8sReason.STARTED

@@ -4,47 +4,37 @@ import asyncio
 import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from datetime import datetime
 from functools import cached_property
-from typing import TYPE_CHECKING, NamedTuple, TypedDict
+from typing import TYPE_CHECKING, Any, NamedTuple, TypedDict
 
-import kubernetes_asyncio.client
-import kubernetes_asyncio.config
-import kubernetes_asyncio.watch
-from kubernetes_asyncio.client import (
-    ApiException,
-    EventsV1Event,
-    EventsV1EventList,
-    V1CronJob,
-    V1CronJobList,
-    V1Deployment,
-    V1DeploymentList,
-    V1Job,
-    V1JobList,
-    V1StatefulSet,
-    V1StatefulSetList,
-)
+import httpx2
+from lightkube import AsyncClient
+from lightkube.core.exceptions import ConfigError
+from lightkube.resources import events_v1
+from lightkube.resources.apps_v1 import Deployment, StatefulSet
+from lightkube.resources.batch_v1 import CronJob, Job
 from loguru import logger
 
 from streams_explorer.core.config import settings
 from streams_explorer.core.k8s_app import K8sObject
 from streams_explorer.core.k8s_config_parser import K8sConfigParser
-from streams_explorer.models.k8s import K8sDeploymentUpdateType, K8sEventType, K8sReason
+from streams_explorer.models.k8s import K8sDeploymentUpdateType, K8sReason
 
 if TYPE_CHECKING:
     from streams_explorer.streams_explorer import StreamsExplorer
 
+RETRY_DELAY = 5
+
+
+class Event(events_v1.Event):
+    # the kubelet sends null, which the generated model rejects
+    eventTime: datetime | None = None  # ty: ignore[incompatible-attribute-override]
+
 
 class K8sResource(NamedTuple):
-    func: Callable[
-        ...,
-        V1DeploymentList
-        | V1StatefulSetList
-        | V1JobList
-        | V1CronJobList
-        | EventsV1EventList,
-    ]
-    return_type: type | None
-    callback: Callable[..., Awaitable[None]]
+    type: type[Any]
+    callback: Callable[[Any], Awaitable[None]]
     delay: int = 0
 
 
@@ -53,37 +43,39 @@ class K8sDeploymentUpdate(TypedDict):
     object: K8sObject
 
 
+class K8sEventUpdate(TypedDict):
+    type: K8sDeploymentUpdateType
+    object: Event
+
+
 @dataclass
 class K8sEvent:
-    """Wrapper around EventsV1Event with added convenience methods."""
+    """Wrapper around Event with added convenience methods."""
 
-    type: K8sEventType
-    object: EventsV1Event
+    object: Event
 
     @property
     def is_valid(self) -> bool:
-        assert self.object.regarding  # HACK: incorrectly typed as optional
-        return bool(self.object.regarding.field_path)
+        return bool(self.object.regarding and self.object.regarding.fieldPath)
 
     @cached_property
     def name(self) -> str:
         """Extract deployment name from pod."""
-        assert self.object.regarding  # HACK: incorrectly typed as optional
-        return re.findall(r"{(.+?)}", self.object.regarding.field_path)[0]
+        assert self.object.regarding
+        assert self.object.regarding.fieldPath
+        return re.findall(r"{(.+?)}", self.object.regarding.fieldPath)[0]
 
     @property
     def id(self) -> str:
-        assert self.object.regarding  # HACK: incorrectly typed as optional
+        assert self.object.regarding
         return K8sConfigParser.namespace(self.name, self.object.regarding.namespace)
 
     @property
-    def reason(self) -> K8sReason:
-        assert self.object.reason  # HACK: incorrectly typed as optional
-        return K8sReason.from_str(self.object.reason)
+    def reason(self) -> K8sReason | None:
+        return K8sReason.from_str(self.object.reason or "")
 
 
 class Kubernetes:
-    context: str | None = settings.k8s.deployment.context
     namespaces: list[str] = settings.k8s.deployment.namespaces
 
     def __init__(self, streams_explorer: StreamsExplorer) -> None:
@@ -92,78 +84,24 @@ class Kubernetes:
 
     async def setup(self) -> None:
         try:
-            if settings.k8s.deployment.cluster:
-                logger.info("Setup K8s environment in cluster")
-                kubernetes_asyncio.config.load_incluster_config()
-            else:
-                logger.info(f"Setup K8s environment for context {self.context}")
-                await kubernetes_asyncio.config.load_kube_config(context=self.context)
-        except kubernetes_asyncio.config.ConfigException as e:
+            self.client = AsyncClient()
+        except ConfigError as e:
             raise Exception("Could not load K8s environment configuration") from e
-
-        conf = kubernetes_asyncio.client.Configuration.get_default_copy()
-        conf.client_side_validation = False
-        kubernetes_asyncio.client.Configuration.set_default(conf)
-
-        self.k8s_app_client = kubernetes_asyncio.client.AppsV1Api()
-        self.k8s_batch_client = kubernetes_asyncio.client.BatchV1Api()
-        self.k8s_events_client = kubernetes_asyncio.client.EventsV1Api()
+        logger.info("Connecting to K8s at {}", self.client.config.cluster.server)
 
     async def watch(self) -> None:
-        def list_deployments(namespace: str, *args, **kwargs) -> V1DeploymentList:
-            return self.k8s_app_client.list_namespaced_deployment(
-                *args, namespace=namespace, **kwargs
-            )
+        async def handle_event(update: K8sEventUpdate) -> None:
+            # events are deleted when they expire, long after they happened
+            if update["type"] is not K8sDeploymentUpdateType.DELETED:
+                await self.streams_explorer.handle_event(K8sEvent(update["object"]))
 
-        def list_stateful_sets(namespace: str, *args, **kwargs) -> V1StatefulSetList:
-            return self.k8s_app_client.list_namespaced_stateful_set(
-                *args, namespace=namespace, **kwargs
-            )
-
-        def list_jobs(namespace: str, *args, **kwargs) -> V1JobList:
-            return self.k8s_batch_client.list_namespaced_job(
-                *args, namespace=namespace, **kwargs
-            )
-
-        def list_cron_jobs(namespace: str, *args, **kwargs) -> V1CronJobList:
-            return self.k8s_batch_client.list_namespaced_cron_job(
-                *args, namespace=namespace, **kwargs
-            )
-
-        def list_events(namespace: str, *args, **kwargs) -> EventsV1EventList:
-            return self.k8s_events_client.list_namespaced_event(
-                *args, namespace=namespace, **kwargs
-            )
-
+        handle_deployment = self.streams_explorer.handle_deployment_update
         resources = (
-            K8sResource(
-                list_deployments,
-                V1Deployment,
-                self.streams_explorer.handle_deployment_update,
-            ),
-            K8sResource(
-                list_stateful_sets,
-                V1StatefulSet,
-                self.streams_explorer.handle_deployment_update,
-            ),
-            K8sResource(
-                list_jobs,
-                V1Job,
-                self.streams_explorer.handle_deployment_update,
-            ),
-            K8sResource(
-                list_cron_jobs,
-                V1CronJob,
-                self.streams_explorer.handle_deployment_update,
-            ),
-            K8sResource(
-                list_events,
-                EventsV1Event,
-                lambda raw_event: self.streams_explorer.handle_event(
-                    K8sEvent(type=raw_event["type"], object=raw_event["object"])
-                ),
-                delay=5,
-            ),
+            K8sResource(Deployment, handle_deployment),
+            K8sResource(StatefulSet, handle_deployment),
+            K8sResource(Job, handle_deployment),
+            K8sResource(CronJob, handle_deployment),
+            K8sResource(Event, handle_event, delay=5),
         )
 
         for resource in resources:
@@ -172,47 +110,75 @@ class Kubernetes:
                 # create background task and store a strong reference to prevent
                 # garbage collection while the task is scheduled on the event loop
                 # https://docs.python.org/3/library/asyncio-task.html#asyncio.create_task
-                task = asyncio.create_task(
-                    self.__watch_namespace(
-                        namespace,
-                        resource,
-                    )
-                )
+                task = asyncio.create_task(self.__watch_namespace(namespace, resource))
                 self.tasks.add(task)
                 # remove task from collection upon completion
                 task.add_done_callback(self.tasks.discard)
 
-    async def __watch_namespace(
-        self, namespace: str, resource: K8sResource, resource_version: int | None = None
-    ) -> None:
-        return_type = resource.return_type.__name__ if resource.return_type else None
-        try:
-            async with (
-                kubernetes_asyncio.watch.Watch(return_type) as w,
-                w.stream(
-                    resource.func, namespace, resource_version=resource_version
-                ) as stream,
-            ):
-                async for event in stream:
-                    await resource.callback(event)
-        except ApiException as e:
-            logger.error("Kubernetes watch error {}", e)
-            match e.status:
-                case 410:  # Expired
-                    # parse resource version from error
-                    resource_version = None
-                    if e.reason:
-                        match = re.match(
-                            r"Expired: too old resource version: \d+ \((\d+)\)",
-                            e.reason,
-                        )
+    async def __watch_namespace(self, namespace: str, resource: K8sResource) -> None:
+        known: dict[str, Any] = {}
+        while True:
+            try:
+                await self.__list_and_watch(namespace, resource, known)
+            except httpx2.HTTPError as e:
+                logger.warning(
+                    "Restarting {} watch in {}: {!r}",
+                    resource.type.__name__,
+                    namespace,
+                    e,
+                )
+            except Exception:
+                logger.exception(
+                    "Restarting {} watch in {}", resource.type.__name__, namespace
+                )
+            await asyncio.sleep(RETRY_DELAY)
 
-                        if match:
-                            resource_version = int(match.group(1))
-                    return await self.__watch_namespace(
-                        namespace, resource, resource_version
-                    )
-                case 401:  # Unauthorized
-                    # restart watch to get fresh resource version
-                    return await self.__watch_namespace(namespace, resource)
-            raise e
+    async def __list_and_watch(
+        self, namespace: str, resource: K8sResource, known: dict[str, Any]
+    ) -> None:
+        listing = self.client.list(resource.type, namespace=namespace)
+        current = {item.metadata.name: item async for item in listing}
+
+        for name in known.keys() - current.keys():
+            await self.__notify(
+                resource, K8sDeploymentUpdateType.DELETED, known.pop(name)
+            )
+
+        for name, item in current.items():
+            previous = known.get(name)
+            if (
+                previous
+                and previous.metadata.resourceVersion == item.metadata.resourceVersion
+            ):
+                continue
+            known[name] = item
+            await self.__notify(
+                resource,
+                K8sDeploymentUpdateType.MODIFIED
+                if previous
+                else K8sDeploymentUpdateType.ADDED,
+                item,
+            )
+
+        async for event_type, item in self.client.watch(
+            resource.type,
+            namespace=namespace,
+            resource_version=listing.resourceVersion,
+        ):
+            update_type = K8sDeploymentUpdateType(event_type)
+            if update_type is K8sDeploymentUpdateType.DELETED:
+                known.pop(item.metadata.name, None)
+            else:
+                known[item.metadata.name] = item
+            await self.__notify(resource, update_type, item)
+
+    @staticmethod
+    async def __notify(
+        resource: K8sResource, update_type: K8sDeploymentUpdateType, item: Any
+    ) -> None:
+        try:
+            await resource.callback({"type": update_type, "object": item})
+        except Exception:
+            logger.exception(
+                "Could not handle {} {}", resource.type.__name__, item.metadata.name
+            )

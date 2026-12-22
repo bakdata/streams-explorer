@@ -1,6 +1,6 @@
 import pytest
 import pytest_asyncio
-from kubernetes_asyncio.client import V1CronJob, V1Job
+from lightkube.resources.batch_v1 import CronJob, Job
 from pytest import MonkeyPatch
 from pytest_mock import MockerFixture
 
@@ -304,11 +304,11 @@ class TestStreamsExplorer:
     @pytest.mark.asyncio
     async def test_job_extractor(self, streams_explorer: StreamsExplorer):
         class MockJobExtractor(ProducerAppExtractor):
-            def on_job_parsing(self, job: V1Job) -> K8sAppJob | None:
+            def on_job_parsing(self, job: Job) -> K8sAppJob | None:
                 self.job = job
                 return K8sAppJob(job)
 
-            def on_cron_job_parsing(self, cron_job: V1CronJob) -> K8sAppCronJob | None:
+            def on_cron_job_parsing(self, cron_job: CronJob) -> K8sAppCronJob | None:
                 self.cron_job = cron_job
                 return K8sAppCronJob(cron_job)
 

@@ -12,9 +12,6 @@ graph:
 
 k8s:
   deployment:
-    cluster: false
-    # not needed if in cluster
-    context: "kubernetes-cluster"
     namespaces:
       - "kubernetes-namespace"
   # used to extract the consumer group for metrics (e.g. consumer lag)

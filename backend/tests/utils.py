@@ -1,23 +1,12 @@
 from enum import StrEnum
 from typing import Literal
 
-from kubernetes_asyncio.client import (
-    V1Container,
-    V1CronJob,
-    V1CronJobSpec,
-    V1Deployment,
-    V1DeploymentSpec,
-    V1DeploymentStatus,
-    V1EnvVar,
-    V1JobSpec,
-    V1JobTemplateSpec,
-    V1LabelSelector,
-    V1ObjectMeta,
-    V1PodSpec,
-    V1PodTemplateSpec,
-    V1StatefulSet,
-    V1StatefulSetSpec,
-)
+from lightkube.models.apps_v1 import DeploymentSpec, DeploymentStatus, StatefulSetSpec
+from lightkube.models.batch_v1 import CronJobSpec, JobSpec, JobTemplateSpec
+from lightkube.models.core_v1 import Container, EnvVar, PodSpec, PodTemplateSpec
+from lightkube.models.meta_v1 import LabelSelector, ObjectMeta
+from lightkube.resources.apps_v1 import Deployment, StatefulSet
+from lightkube.resources.batch_v1 import CronJob
 
 from streams_explorer.core.k8s_app import ATTR_PIPELINE
 
@@ -46,7 +35,7 @@ def get_streaming_app_deployment(
     consumer_group: str | None = None,
     config_type: ConfigType = ConfigType.ENV,
     streams_bootstrap_version: StreamsBootstrapVersion = 3,
-) -> V1Deployment:
+) -> Deployment:
     template = get_template(
         input_topics=input_topics,
         output_topic=output_topic,
@@ -61,10 +50,10 @@ def get_streaming_app_deployment(
         config_type=config_type,
         streams_bootstrap_version=streams_bootstrap_version,
     )
-    spec = V1DeploymentSpec(template=template, selector=V1LabelSelector())
+    spec = DeploymentSpec(template=template, selector=LabelSelector())
     metadata = get_metadata(name, namespace=namespace, pipeline=pipeline)
-    status = V1DeploymentStatus(ready_replicas=None, replicas=1)
-    return V1Deployment(metadata=metadata, spec=spec, status=status)
+    status = DeploymentStatus(readyReplicas=None, replicas=1)
+    return Deployment(metadata=metadata, spec=spec, status=status)
 
 
 def get_streaming_app_stateful_set(
@@ -84,7 +73,7 @@ def get_streaming_app_stateful_set(
     service_name: str = "test-service",
     config_type: ConfigType = ConfigType.ENV,
     streams_bootstrap_version: StreamsBootstrapVersion = 3,
-) -> V1StatefulSet:
+) -> StatefulSet:
     template = get_template(
         input_topics=input_topics,
         output_topic=output_topic,
@@ -100,13 +89,13 @@ def get_streaming_app_stateful_set(
         streams_bootstrap_version=streams_bootstrap_version,
     )
     metadata = get_metadata(name, namespace=namespace, pipeline=pipeline)
-    spec = V1StatefulSetSpec(
-        service_name=service_name,
+    spec = StatefulSetSpec(
+        serviceName=service_name,
         template=template,
-        selector=V1LabelSelector(),
+        selector=LabelSelector(),
     )
 
-    return V1StatefulSet(metadata=metadata, spec=spec)
+    return StatefulSet(metadata=metadata, spec=spec)
 
 
 def get_streaming_app_cronjob(
@@ -118,7 +107,7 @@ def get_streaming_app_cronjob(
     namespace: str = "test-namespace",
     pipeline: str | None = None,
     streams_bootstrap_version: StreamsBootstrapVersion = 3,
-) -> V1CronJob:
+) -> CronJob:
     env = get_env(
         input_topics=input_topics,
         output_topic=output_topic,
@@ -126,21 +115,21 @@ def get_streaming_app_cronjob(
         env_prefix=env_prefix,
         streams_bootstrap_version=streams_bootstrap_version,
     )
-    container = V1Container(name="test-container", env=env)
-    pod_spec = V1PodSpec(containers=[container])
-    pod_template_spec = V1PodTemplateSpec(spec=pod_spec)
-    job_spec = V1JobSpec(
+    container = Container(name="test-container", env=env)
+    pod_spec = PodSpec(containers=[container])
+    pod_template_spec = PodTemplateSpec(spec=pod_spec)
+    job_spec = JobSpec(
         template=pod_template_spec,
         selector=None,
     )
-    job_template = V1JobTemplateSpec(spec=job_spec)
-    spec = V1CronJobSpec(job_template=job_template, schedule="* * * * *")
+    job_template = JobTemplateSpec(spec=job_spec)
+    spec = CronJobSpec(jobTemplate=job_template, schedule="* * * * *")
     metadata = get_metadata(name, namespace=namespace, pipeline=pipeline)
-    return V1CronJob(metadata=metadata, spec=spec)
+    return CronJob(metadata=metadata, spec=spec)
 
 
-def get_metadata(name, *, namespace: str, pipeline: str | None = None) -> V1ObjectMeta:
-    return V1ObjectMeta(
+def get_metadata(name, *, namespace: str, pipeline: str | None = None) -> ObjectMeta:
+    return ObjectMeta(
         annotations={
             "deployment.kubernetes.io/revision": "1",
         },
@@ -168,41 +157,41 @@ def get_env(
     extra: dict[str, str] | None = None,
     env_prefix: str,
     streams_bootstrap_version: StreamsBootstrapVersion,
-) -> list[V1EnvVar]:
+) -> list[EnvVar]:
     labeled_topics_prefix = "EXTRA" if streams_bootstrap_version == 2 else "LABELED"
-    env = [V1EnvVar(name="ENV_PREFIX", value=env_prefix)]
+    env = [EnvVar(name="ENV_PREFIX", value=env_prefix)]
     if input_topics:
-        env.append(V1EnvVar(name=env_prefix + "INPUT_TOPICS", value=input_topics))
+        env.append(EnvVar(name=env_prefix + "INPUT_TOPICS", value=input_topics))
     if output_topic:
-        env.append(V1EnvVar(name=env_prefix + "OUTPUT_TOPIC", value=output_topic))
+        env.append(EnvVar(name=env_prefix + "OUTPUT_TOPIC", value=output_topic))
     if error_topic:
-        env.append(V1EnvVar(name=env_prefix + "ERROR_TOPIC", value=error_topic))
+        env.append(EnvVar(name=env_prefix + "ERROR_TOPIC", value=error_topic))
     if input_pattern:
-        env.append(V1EnvVar(name=env_prefix + "INPUT_PATTERN", value=input_pattern))
+        env.append(EnvVar(name=env_prefix + "INPUT_PATTERN", value=input_pattern))
     if multiple_inputs:
         env.append(
-            V1EnvVar(
+            EnvVar(
                 name=env_prefix + labeled_topics_prefix + "_INPUT_TOPICS",
                 value=multiple_inputs,
             )
         )
     if multiple_outputs:
         env.append(
-            V1EnvVar(
+            EnvVar(
                 name=env_prefix + labeled_topics_prefix + "_OUTPUT_TOPICS",
                 value=multiple_outputs,
             )
         )
     if labeled_input_patterns:
         env.append(
-            V1EnvVar(
+            EnvVar(
                 name=env_prefix + labeled_topics_prefix + "_INPUT_PATTERNS",
                 value=labeled_input_patterns,
             )
         )
     if extra:
         for k, v in extra.items():
-            env.append(V1EnvVar(name=env_prefix + k, value=v))
+            env.append(EnvVar(name=env_prefix + k, value=v))
     return env
 
 
@@ -254,7 +243,7 @@ def get_template(
     consumer_group: str | None,
     config_type: ConfigType,
     streams_bootstrap_version: StreamsBootstrapVersion,
-) -> V1PodTemplateSpec:
+) -> PodTemplateSpec:
     env = None
     args = None
     match config_type:
@@ -282,11 +271,11 @@ def get_template(
                 extra=extra,
                 streams_bootstrap_version=streams_bootstrap_version,
             )
-    container = V1Container(name="test-container", env=env, args=args)
-    pod_spec = V1PodSpec(containers=[container])
+    container = Container(name="test-container", env=env, args=args)
+    pod_spec = PodSpec(containers=[container])
     spec_metadata = None
     if consumer_group is not None:
-        spec_metadata = V1ObjectMeta(
+        spec_metadata = ObjectMeta(
             annotations={"consumerGroup": consumer_group},
         )
-    return V1PodTemplateSpec(spec=pod_spec, metadata=spec_metadata)
+    return PodTemplateSpec(spec=pod_spec, metadata=spec_metadata)

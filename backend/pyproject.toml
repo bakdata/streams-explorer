@@ -28,9 +28,9 @@ dependencies = [
   "pygraphviz>=2.0.4,<3",
   "confluent-kafka>=2.16,<3",
   "cachetools>=8,<9",
-  "kubernetes-asyncio>=32.0.0,<33",
   "httpx2>=2.18.1,<3",
   "pydantic-settings[yaml]>=2.16.4,<3",
+  "lightkube>=1.0.3,<2",
 ]
 
 [project.urls]

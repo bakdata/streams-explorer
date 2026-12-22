@@ -3,7 +3,7 @@ from __future__ import annotations
 from abc import abstractmethod
 from typing import TYPE_CHECKING
 
-from kubernetes_asyncio.client import V1Container
+from lightkube.models.core_v1 import Container
 
 from streams_explorer.models.k8s import K8sConfig
 from streams_explorer.plugins import Plugin
@@ -103,7 +103,7 @@ class StreamsBootstrapEnvParser(StreamsBootstrapConfigParser):
         return name
 
     @staticmethod
-    def get_env_prefix(container: V1Container | None) -> str | None:
+    def get_env_prefix(container: Container | None) -> str | None:
         if container and container.env:
             for env_var in container.env:
                 if env_var.name == "ENV_PREFIX":

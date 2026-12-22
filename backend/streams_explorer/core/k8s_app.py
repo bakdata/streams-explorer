@@ -2,15 +2,10 @@ from __future__ import annotations
 
 from collections.abc import Collection
 
-from kubernetes_asyncio.client import (
-    V1Container,
-    V1CronJob,
-    V1Deployment,
-    V1Job,
-    V1ObjectMeta,
-    V1PodSpec,
-    V1StatefulSet,
-)
+from lightkube.models.core_v1 import Container, PodSpec
+from lightkube.models.meta_v1 import ObjectMeta
+from lightkube.resources.apps_v1 import Deployment, StatefulSet
+from lightkube.resources.batch_v1 import CronJob, Job
 from loguru import logger
 
 from streams_explorer.core.config import settings
@@ -21,7 +16,7 @@ from streams_explorer.models.k8s import K8sConfig, K8sReason
 
 ATTR_PIPELINE = "pipeline"
 
-type K8sObject = V1Deployment | V1StatefulSet | V1Job | V1CronJob
+type K8sObject = Deployment | StatefulSet | Job | CronJob
 
 config_parser: type[K8sConfigParser] = load_config_parser()
 
@@ -29,7 +24,7 @@ config_parser: type[K8sConfigParser] = load_config_parser()
 class K8sApp:
     def __init__(self, k8s_object: K8sObject) -> None:
         self.k8s_object = k8s_object
-        self.metadata: V1ObjectMeta = k8s_object.metadata or V1ObjectMeta()
+        self.metadata: ObjectMeta = k8s_object.metadata or ObjectMeta()
         self.attributes: dict[str, str] = {}
         self.config: K8sConfig
         self.state: K8sReason = K8sReason.UNKNOWN
@@ -83,7 +78,7 @@ class K8sApp:
     def replicas_ready(self) -> int | None:
         if not self.k8s_object.status:
             return None
-        return self.k8s_object.status.ready_replicas
+        return self.k8s_object.status.readyReplicas
 
     @property
     def replicas_total(self) -> int | None:
@@ -98,7 +93,7 @@ class K8sApp:
         self.extract_config()
         self.__set_attributes()
 
-    def _get_pod_spec(self) -> V1PodSpec | None:
+    def _get_pod_spec(self) -> PodSpec | None:
         if self.k8s_object.spec and self.k8s_object.spec.template.spec:
             return self.k8s_object.spec.template.spec
 
@@ -157,21 +152,21 @@ class K8sApp:
     @staticmethod
     def factory(k8s_object: K8sObject) -> K8sApp:
         match k8s_object:
-            case V1Deployment():
+            case Deployment():
                 return K8sAppDeployment(k8s_object)
-            case V1StatefulSet():
+            case StatefulSet():
                 return K8sAppStatefulSet(k8s_object)
-            case V1Job():
+            case Job():
                 return K8sAppJob(k8s_object)
-            case V1CronJob():
+            case CronJob():
                 return K8sAppCronJob(k8s_object)
             case _:
                 raise ValueError(k8s_object)
 
     @staticmethod
     def get_app_container(
-        spec: V1PodSpec | None, ignore_containers: Collection[str] = ()
-    ) -> V1Container | None:
+        spec: PodSpec | None, ignore_containers: Collection[str] = ()
+    ) -> Container | None:
         if spec and spec.containers:
             for container in spec.containers:
                 if container.name not in ignore_containers:
@@ -187,7 +182,7 @@ class K8sApp:
 
 
 class K8sAppJob(K8sApp):
-    def __init__(self, k8s_object: V1Job) -> None:
+    def __init__(self, k8s_object: Job) -> None:
         super().__init__(k8s_object)
 
     def setup(self) -> None:
@@ -204,7 +199,7 @@ class K8sAppJob(K8sApp):
     def replicas_total(self) -> None:
         return None
 
-    def _get_pod_spec(self) -> V1PodSpec | None:
+    def _get_pod_spec(self) -> PodSpec | None:
         if self.k8s_object.spec and self.k8s_object.spec.template.spec:
             return self.k8s_object.spec.template.spec
 
@@ -214,7 +209,7 @@ class K8sAppJob(K8sApp):
 
 
 class K8sAppCronJob(K8sApp):
-    def __init__(self, k8s_object: V1CronJob) -> None:
+    def __init__(self, k8s_object: CronJob) -> None:
         super().__init__(k8s_object)
 
     def setup(self) -> None:
@@ -231,13 +226,13 @@ class K8sAppCronJob(K8sApp):
     def replicas_total(self) -> None:
         return None
 
-    def _get_pod_spec(self) -> V1PodSpec | None:
+    def _get_pod_spec(self) -> PodSpec | None:
         if (
             self.k8s_object.spec
-            and self.k8s_object.spec.job_template.spec
-            and self.k8s_object.spec.job_template.spec.template.spec
+            and self.k8s_object.spec.jobTemplate.spec
+            and self.k8s_object.spec.jobTemplate.spec.template.spec
         ):
-            return self.k8s_object.spec.job_template.spec.template.spec
+            return self.k8s_object.spec.jobTemplate.spec.template.spec
 
     def __set_attributes(self) -> None:
         self._set_labels()
@@ -245,14 +240,14 @@ class K8sAppCronJob(K8sApp):
 
 
 class K8sAppDeployment(K8sApp):
-    def __init__(self, k8s_object: V1Deployment) -> None:
+    def __init__(self, k8s_object: Deployment) -> None:
         super().__init__(k8s_object)
 
 
 class K8sAppStatefulSet(K8sApp):
-    def __init__(self, k8s_object: V1StatefulSet) -> None:
+    def __init__(self, k8s_object: StatefulSet) -> None:
         super().__init__(k8s_object)
 
     def get_service_name(self) -> str | None:
         if self.k8s_object.spec:
-            return self.k8s_object.spec.service_name
+            return self.k8s_object.spec.serviceName

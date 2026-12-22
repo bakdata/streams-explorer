@@ -119,7 +119,7 @@ Depending on your type of installation set the configuration for the backend ser
 - **Kubernetes**: [helm-chart/values.yaml](helm-chart/values.yaml)
 - **standalone**: [backend/settings.yaml](backend/settings.yaml)
 
-In the [helm-chart/values.yaml](helm-chart/values.yaml) configuration is done either through the `config` section using double underscore notation, e.g. `K8S__consumer_group_annotation: consumerGroup` or the content of [backend/settings.yaml](backend/settings.yaml) can be pasted under the `settings` section. Alternatively all configuration options can be written as environment variables using double underscore notation and the prefix `SE`, e.g. `SE_K8S__deployment__cluster=false`. Lists and dictionaries are written as JSON, e.g. `SE_K8S__deployment__namespaces=["ns1", "ns2"]`.
+In the [helm-chart/values.yaml](helm-chart/values.yaml) configuration is done either through the `config` section using double underscore notation, e.g. `K8S__consumer_group_annotation: consumerGroup` or the content of [backend/settings.yaml](backend/settings.yaml) can be pasted under the `settings` section. Alternatively all configuration options can be written as environment variables using double underscore notation and the prefix `SE`, e.g. `SE_KAFKA__enable=true`. Lists and dictionaries are written as JSON, e.g. `SE_K8S__deployment__namespaces=["ns1", "ns2"]`.
 
 The following configuration options are available:
 
@@ -146,8 +146,8 @@ The following configuration options are available:
 
 #### Kubernetes
 
-- `k8s.deployment.cluster` Whether streams-explorer is deployed to Kubernetes cluster (bool, **required**, default: `false`)
-- `k8s.deployment.context` Name of cluster (string, optional if running in cluster, default: `kubernetes-cluster`)
+Inside a cluster, Streams Explorer uses the service account of its pod. Otherwise it uses the current context of the file in `KUBECONFIG`, or `~/.kube/config` if that is not set.
+
 - `k8s.deployment.namespaces` Kubernetes namespaces (list of string, **required**, default: `['kubernetes-namespace']`)
 - `k8s.containers.ignore` Name of containers that should be ignored/hidden (list of string, default: `['prometheus-jmx-exporter']`)
 - `k8s.displayed_information` Details of pod that should be displayed (list of dict, default: `[{'name': 'Labels', 'key': 'metadata.labels'}]`)
