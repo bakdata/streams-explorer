@@ -1,13 +1,12 @@
 import { AutoComplete, Space } from "antd";
-import { useRouter } from "next/router";
 import React, { useEffect, useRef, useState } from "react";
 import { Node as GraphNode } from "../lib/api/model";
+import { useRouter } from "../lib/router";
 import Node from "./graph/Node";
 
 const ICON_SIZE = 18;
 
 const NodeIcon = ({ nodeType }: { nodeType: string }) => (
-  // eslint-disable-next-line @next/next/no-img-element
   <img
     src={nodeType + ".svg"}
     alt={nodeType + "-icon"}
@@ -51,7 +50,7 @@ const Search = (props: SearchProps) => {
   }, [props.nodes]);
 
   const pushRouteFocusNode = (nodeId: string) => {
-    const pipeline = router.query.pipeline as string;
+    const pipeline = router.query.pipeline;
     router.push(
       `/?${pipeline ? `pipeline=${pipeline}&` : ""}focus-node=${nodeId}`
     );

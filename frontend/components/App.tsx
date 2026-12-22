@@ -9,7 +9,6 @@ import {
   Row,
   Spin,
 } from "antd";
-import { useRouter } from "next/router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useResizeDetector } from "react-resize-detector";
 import {
@@ -19,6 +18,7 @@ import {
   useUpdateApiUpdatePost,
 } from "../lib/api/fetchers";
 import { HTTPValidationError } from "../lib/api/model";
+import { useRouter } from "../lib/router";
 import DetailsCard from "./DetailsCard";
 import Node from "./graph/Node";
 import GraphVisualization from "./graph/Visualization";
@@ -71,8 +71,6 @@ const App: React.FC = () => {
     isLoading: isUpdating,
   } = useUpdateApiUpdatePost();
 
-  const update = () => updateMutate();
-
   const {
     data: graph,
     isLoading: isLoadingGraph,
@@ -111,12 +109,12 @@ const App: React.FC = () => {
   useEffect(() => {
     if (!graph) return;
 
-    const pipeline = query.pipeline as string;
+    const pipeline = query.pipeline;
     if (pipeline) {
       setCurrentPipeline(pipeline);
     }
 
-    const focusNode = query["focus-node"] as string;
+    const focusNode = query["focus-node"];
     if (focusNode) {
       const node = graph?.nodes.find((node) => node.id === focusNode);
       if (node) {
@@ -213,8 +211,7 @@ const App: React.FC = () => {
   );
 
   if (
-    typeof window !== undefined
-    && !isLoadingGraph
+    !isLoadingGraph
     && !isLoadingPipelines
     && !isUpdating
   ) {

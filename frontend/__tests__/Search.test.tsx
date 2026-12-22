@@ -14,12 +14,12 @@ const renderWithClient = (ui: React.ReactElement) => {
   return render(ui, { wrapper: Wrapper });
 };
 
-jest.mock("next/router", () => require("next-router-mock"));
-
 // -- Mock GraphVisualization
-jest.mock("../components/graph/Visualization", () => {
-  return function StubGraphVisualization() {
-    return <div data-testid="graph"></div>;
+vi.mock("../components/graph/Visualization", () => {
+  return {
+    default: function StubGraphVisualization() {
+      return <div data-testid="graph"></div>;
+    },
   };
 });
 
@@ -27,15 +27,15 @@ describe("Search", () => {
   beforeAll(() => {
     Object.defineProperty(window, "matchMedia", {
       writable: true,
-      value: jest.fn().mockImplementation((query) => ({
+      value: vi.fn().mockImplementation((query) => ({
         matches: false,
         media: query,
         onchange: null,
-        addListener: jest.fn(), // Deprecated
-        removeListener: jest.fn(), // Deprecated
-        addEventListener: jest.fn(),
-        removeEventListener: jest.fn(),
-        dispatchEvent: jest.fn(),
+        addListener: vi.fn(), // Deprecated
+        removeListener: vi.fn(), // Deprecated
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
       })),
     });
 
@@ -117,5 +117,3 @@ describe("Search", () => {
     });
   });
 });
-
-export {};

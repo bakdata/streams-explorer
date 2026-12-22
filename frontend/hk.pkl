@@ -3,7 +3,7 @@ amends "hk:/Config.pkl"
 import "hk:/Builtins.pkl"
 
 steps {
-  ["eslint"] = (Builtins.eslint) {
+  ["oxlint"] = (Builtins.ox_lint) {
     exclude = List("lib/api/**")
   }
 }
