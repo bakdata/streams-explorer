@@ -121,6 +121,12 @@ const Explorer = () => {
   }, [pipeline, graphError?.status]);
 
   useEffect(() => {
+    if (graph && graphError && graphError.status !== 404) {
+      toast.error("Failed loading graph");
+    }
+  }, [graph, graphError]);
+
+  useEffect(() => {
     if (metricsError) toast.warning("Failed fetching metrics");
   }, [metricsError]);
 

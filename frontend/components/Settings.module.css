@@ -1,13 +1,20 @@
 .settings {
   display: grid;
-  grid-template-columns: 112px 204px;
+  grid-template-columns: auto minmax(0, 204px);
   grid-auto-rows: var(--control);
   align-items: center;
   justify-items: start;
-  gap: 8px 24px;
+  gap: 8px 20px;
   padding: 11px 11px 11px 15px;
 }
 
 .settings > :nth-child(even) {
   justify-self: end;
+}
+
+@media (max-width: 360px) {
+  .settings {
+    column-gap: 12px;
+    font: var(--text-small);
+  }
 }

@@ -198,3 +198,18 @@ test("fits on a phone", async ({ page }) => {
     return y + height;
   }).toBeLessThan(panel.y);
 });
+
+test("fits the settings on a very narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await mockApi(page);
+  await page.goto("/");
+  await page.getByTestId("settings-button").click();
+
+  const popup = page.getByRole("dialog", { name: "Settings" });
+  await expect(popup.getByTestId("animate")).toBeInViewport({ ratio: 1 });
+  expect(
+    await popup.evaluate(({ scrollWidth, clientWidth }) =>
+      scrollWidth - clientWidth
+    )
+  ).toBe(0);
+});

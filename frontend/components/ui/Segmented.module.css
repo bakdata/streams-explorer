@@ -2,7 +2,7 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--count), 1fr);
-  width: 204px;
+  width: 100%;
   height: var(--control);
   padding: 2px;
   border-radius: var(--radius);

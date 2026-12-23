@@ -169,6 +169,20 @@ describe("Streams Explorer", () => {
       .toBeInTheDocument();
   });
 
+  it("should report a failed update and keep the graph", async () => {
+    mockMetrics();
+    mockGraph();
+    renderApp("/");
+    await screen.findByTestId("graph");
+
+    mockMetrics();
+    api().post("/api/update").reply(200, "null");
+    api().get("/api/graph").reply(500);
+    await userEvent.click(screen.getByLabelText("Update graph"));
+    await screen.findAllByText("Failed loading graph");
+    expect(screen.getByTestId("graph")).toBeInTheDocument();
+  });
+
   it("should remember that metrics are off and not fetch them", async () => {
     mockMetrics();
     mockGraph();
