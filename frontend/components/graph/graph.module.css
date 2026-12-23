@@ -51,6 +51,15 @@
   font-size: 11px;
 }
 
+.card > div {
+  min-width: 0;
+}
+
+.card .metrics {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .warning {
   color: #d46b08;
   font-weight: 600;

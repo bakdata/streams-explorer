@@ -45,10 +45,14 @@ export const FONT_FAMILY =
   'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const LABEL_FONT = `600 12.5px ${FONT_FAMILY}`;
 const CARD_PADDING = 62;
+const MIN_WIDTH = 130;
+const MIN_WIDTH_WITH_METRICS = 280;
 const HIGH_LAG = 1000;
 
 export const isApp = (type: string) => type === "streaming-app";
 const isTopic = (type: string) => type === "topic" || type === "error-topic";
+const hasMetrics = (type: string) =>
+  isApp(type) || isTopic(type) || type === "connector";
 
 export function buildModel(graph: Graph, measure: MeasureText): GraphModel {
   const nodes = graph.nodes.map((node: Node): GraphNode => ({
@@ -59,7 +63,7 @@ export function buildModel(graph: Graph, measure: MeasureText): GraphModel {
     x: node.x ?? 0,
     y: node.y ?? 0,
     width: Math.max(
-      isApp(node.node_type) ? 170 : 130,
+      hasMetrics(node.node_type) ? MIN_WIDTH_WITH_METRICS : MIN_WIDTH,
       Math.ceil(measure(node.label, LABEL_FONT)) + CARD_PADDING
     ),
     height: isApp(node.node_type) ? 52 : 44,

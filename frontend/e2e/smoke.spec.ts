@@ -17,6 +17,31 @@ test("shows details of a clicked node", async ({ page }) => {
   await expect(page.getByText("checkout")).toBeVisible();
 });
 
+test("fits the metrics of a node with a short name", async ({ page }) => {
+  await mockApi(page);
+  await page.route("**/api/metrics", (route) =>
+    route.fulfill({
+      json: [{
+        node_id: nodes.app.id,
+        replicas: 10,
+        replicas_available: 10,
+        consumer_read_rate: 40,
+        consumer_lag: 15_200,
+      }],
+    }));
+  await page.goto("/");
+
+  const metrics = card(page, "app").getByText("10/10 replicas").locator(
+    "../.."
+  );
+  await expect(metrics).toContainText("lag 15,200");
+  expect(
+    await metrics.evaluate((element) =>
+      element.scrollWidth <= element.clientWidth
+    )
+  ).toBe(true);
+});
+
 test("switches to a pipeline", async ({ page }) => {
   await mockApi(page);
   await page.goto("/");
