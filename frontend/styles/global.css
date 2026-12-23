@@ -1,22 +1,48 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
 :root {
   color-scheme: light dark;
 
-  --background: light-dark(#f5f7fa, #0f131a);
-  --surface: light-dark(#ffffff, #171b24);
-  --surface-raised: light-dark(#ffffff, #1b212c);
-  --surface-muted: light-dark(#f1f4f8, #11151d);
-  --border: light-dark(#dfe4ec, #2b3443);
-  --text: light-dark(#1f2937, #e5e9f0);
-  --text-muted: light-dark(#5b6880, #94a0b3);
-  --accent: light-dark(#2f6fc4, #6ea8fe);
-  --running: light-dark(#4caf6a, #4cb36c);
-  --paused: light-dark(#a3aab5, #6b7280);
-  --failed: light-dark(#cf1322, #ff7875);
-  --warning: light-dark(#b45309, #ffa940);
-  --icon-tile: light-dark(transparent, #dfe5ee);
-  --shadow: 0 8px 28px light-dark(#0f172a1f, #00000073);
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --background: light-dark(#f7f8fa, #181b1f);
+  --surface: light-dark(#ffffff, #1d2126);
+  --surface-raised: light-dark(#ffffff, #23272c);
+  --surface-muted: light-dark(#f2f4f7, #1b1e23);
+  --hover: light-dark(#1018280d, #ffffff12);
+  --pressed: light-dark(#1018281a, #ffffff1f);
+  --border: light-dark(#e3e6eb, #32373e);
+  --border-strong: light-dark(#d0d5dd, #454b54);
+  --text: light-dark(#14181f, #dde0e4);
+  --text-muted: light-dark(#5c6675, #a4aab2);
+  --accent: light-dark(#2f6fed, #7aa5ec);
+  --code: light-dark(#1f58cc, #9dbcee);
+  --running: light-dark(#2a9d5c, #63be86);
+  --paused: light-dark(#7b8595, #90969e);
+  --failed: light-dark(#d92d20, #f07f77);
+  --on-status: light-dark(#ffffff, #181b1f);
+  --warning: light-dark(#b54708, #e9b364);
+  --icon-tile: light-dark(transparent, #cdd3dc);
+  --icon-filter: none;
+  --tooltip: light-dark(#14181f, #3b4048);
+  --on-tooltip: light-dark(#f7f8fa, #dde0e4);
+  --shadow:
+    0 1px 2px light-dark(#1018280d, #0000002e),
+    0 8px 24px light-dark(#1018281a, #00000047);
+
+  --font: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --text-small: 400 12px/16px var(--font);
+  --text-body: 400 13px/20px var(--font);
+  --text-title: 600 14px/20px var(--font);
+
+  --control: 32px;
+  --gutter: 12px;
+  --radius-small: 6px;
+  --radius: 8px;
+  --radius-large: 12px;
+
+  --fast: 120ms cubic-bezier(0.2, 0, 0, 1);
+  --normal: 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 :root[data-theme="light"] {
@@ -25,6 +51,20 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+
+  --icon-filter: brightness(0.92) saturate(0.85);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control: 40px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 html,
@@ -33,10 +73,50 @@ body,
   height: 100%;
 }
 
+#root {
+  isolation: isolate;
+}
+
 body {
+  position: relative;
   margin: 0;
   overflow: hidden;
   background: var(--background);
   color: var(--text);
-  font-family: var(--font);
+  font: var(--text-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+button,
+input {
+  color: inherit;
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

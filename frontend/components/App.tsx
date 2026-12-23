@@ -1,6 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Alert, App as AntApp, Spin } from "antd";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useResizeDetector } from "react-resize-detector";
 import {
   useGetMetricsApiMetricsGet,
@@ -16,6 +15,10 @@ import DetailsPanel from "./DetailsPanel";
 import { useAppStatuses } from "./graph/useAppStatuses";
 import GraphVisualization from "./graph/Visualization";
 import Header from "./Header";
+import Logo from "./Logo";
+import button from "./ui/Button.module.css";
+import Notice from "./ui/Notice";
+import { toast, Toasts } from "./ui/toast";
 import { useStoredState } from "./useStoredState";
 
 const NARROW_WIDTH = 720;
@@ -33,7 +36,6 @@ const toUrl = (params: Record<string, string | undefined>) => {
 
 const Explorer = () => {
   const { query, push } = useRouter();
-  const { message } = AntApp.useApp();
   const queryClient = useQueryClient();
   const pipeline = query.pipeline;
   const focusId = query["focus-node"];
@@ -74,39 +76,44 @@ const Explorer = () => {
   const nodes = graph?.nodes ?? NO_NODES;
   const selected = nodes.find(({ id }) => id === selectedId);
   const isNarrow = width < NARROW_WIDTH;
+  const details = useMemo(() =>
+    selected && {
+      node: selected,
+      status: statuses.get(selected.id),
+      metric: metrics?.find(({ node_id }) => node_id === selected.id),
+    }, [selected, statuses, metrics]);
 
   useEffect(() => {
     if (!graph || !focusId) return;
     if (!graph.nodes.some(({ id }) => id === focusId)) {
-      message.error(`Node "${focusId}" doesn't exist`, 5);
+      toast.error(`Node "${focusId}" doesn't exist`);
       return;
     }
     setSelectedId(focusId);
     setFocus((previous) =>
       previous?.id === focusId ? previous : { id: focusId }
     );
-  }, [graph, focusId, message]);
+  }, [graph, focusId]);
 
   useEffect(() => {
     if (!graphError) return;
-    const detail: unknown = graphError.info?.detail;
-    message.error(
-      typeof detail === "string" ? detail : "Failed loading graph",
-      5
-    );
     if (graphError.status !== 404 || !pipeline) return;
+    const detail: unknown = graphError.info?.detail;
+    toast.error(
+      typeof detail === "string" ? detail : `Pipeline "${pipeline}" not found`
+    );
 
-    const hideMessage = message.warning("Refreshing pipelines", 0);
+    const refreshing = toast.info("Refreshing pipelines", 0);
     (async () => {
       try {
         await update();
         await refetchGraph({ throwOnError: true });
-        message.success("Found pipeline!");
+        toast.info("Found pipeline!");
       } catch {
-        message.info("Redirecting to all pipelines");
+        toast.info("Redirecting to all pipelines");
         push("/");
       } finally {
-        hideMessage();
+        toast.close(refreshing);
       }
     })();
     // the retry must only run once per failed pipeline
@@ -114,16 +121,22 @@ const Explorer = () => {
   }, [pipeline, graphError?.status]);
 
   useEffect(() => {
-    if (metricsError) message.warning("Failed fetching metrics");
-  }, [metricsError, message]);
+    if (graph && graphError && graphError.status !== 404) {
+      toast.error("Failed loading graph");
+    }
+  }, [graph, graphError]);
 
   useEffect(() => {
-    if (pipelineError) message.error("Failed loading pipeline names");
-  }, [pipelineError, message]);
+    if (metricsError) toast.warning("Failed fetching metrics");
+  }, [metricsError]);
 
-  const focusNode = (id: string) => {
+  useEffect(() => {
+    if (pipelineError) toast.error("Failed loading pipeline names");
+  }, [pipelineError]);
+
+  const focusNode = (id: string | undefined) => {
     setSelectedId(id);
-    setFocus({ id });
+    setFocus(id ? { id } : undefined);
     push(toUrl({ pipeline, "focus-node": id }));
   };
 
@@ -132,7 +145,7 @@ const Explorer = () => {
       await update();
       await queryClient.invalidateQueries();
     } catch {
-      message.error("Failed to update!");
+      toast.error("Failed to update!");
     }
   };
 
@@ -150,6 +163,7 @@ const Explorer = () => {
         statuses={statuses}
         focusedId={focus?.id}
         onFocus={focusNode}
+        isLoading={!graph}
         onUpdate={updateGraph}
         isUpdating={isUpdating}
         isFetchingMetrics={isFetchingMetrics}
@@ -180,27 +194,28 @@ const Explorer = () => {
           />
         )}
         {isLoadingGraph && (
-          <div className={style.center} data-testid="loading">
-            <Spin size="large" description="Loading graph" />
+          <div className={style.loading} data-testid="loading">
+            <Logo size={48} isLoading />
+            Loading graph
           </div>
         )}
         {graphError && !isUpdating && !isLoadingGraph && !graph && (
           <div className={style.center}>
-            <Alert
-              title="Could not load the graph"
-              type="error"
-              showIcon
-            />
+            <Notice type="error">Could not load the graph</Notice>
+            <button
+              type="button"
+              className={button.button}
+              onClick={() => refetchGraph()}
+            >
+              Try again
+            </button>
           </div>
         )}
-        {selected && (
-          <DetailsPanel
-            node={selected}
-            status={statuses.get(selected.id)}
-            metric={metrics?.find(({ node_id }) => node_id === selected.id)}
-            onClose={() => setSelectedId(undefined)}
-          />
-        )}
+        <DetailsPanel
+          container={stage}
+          content={details}
+          onClose={() => setSelectedId(undefined)}
+        />
       </main>
     </div>
   );
@@ -209,6 +224,7 @@ const Explorer = () => {
 const App = () => (
   <ThemeProvider>
     <Explorer />
+    <Toasts />
   </ThemeProvider>
 );
 

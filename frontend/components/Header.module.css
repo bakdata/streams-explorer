@@ -4,36 +4,23 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 12px;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--border);
+  gap: 8px;
+  padding: 12px var(--gutter);
   background: var(--surface);
+  box-shadow: 0 1px var(--border);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-right: 8px;
-}
-
-.logo {
-  width: 28px;
-  height: 28px;
-  fill: var(--accent);
-  stroke: none;
-}
-
-.logo path {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
-  opacity: 0.55;
+  width: 154px;
+  height: var(--control);
+  padding-left: 4px;
 }
 
 .title {
-  font-size: 15px;
-  font-weight: 650;
+  font: var(--text-title);
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
@@ -45,31 +32,14 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: 2px;
   margin-left: auto;
 }
 
 .count {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
   padding: 0 8px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--text);
-  font: 500 13px var(--font);
+  gap: 6px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-
-.count::before {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--status);
-  content: "";
 }
 
 .count span {
@@ -77,25 +47,14 @@
   font-weight: 400;
 }
 
-.count:hover:enabled {
-  background: var(--surface-muted);
+.updating {
+  animation: spin 900ms linear infinite;
 }
 
-.count:disabled {
-  color: var(--text-muted);
-  cursor: default;
-}
-
-.count[data-status="running"] {
-  --status: var(--running);
-}
-
-.count[data-status="paused"] {
-  --status: var(--paused);
-}
-
-.count[data-status="failed"] {
-  --status: var(--failed);
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .progress {
@@ -103,16 +62,17 @@
   right: 0;
   bottom: -1px;
   left: 0;
-  height: 2px;
+  height: 1px;
   overflow: hidden;
+  animation: appear var(--normal) 400ms backwards;
 }
 
 .progress::before {
   display: block;
-  width: 30%;
+  width: 25%;
   height: 100%;
   background: var(--accent);
-  animation: progress 1.1s ease-in-out infinite;
+  animation: progress 1.2s ease-in-out infinite;
   content: "";
 }
 
@@ -122,18 +82,11 @@
   }
 
   to {
-    transform: translateX(340%);
+    transform: translateX(400%);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .progress::before {
-    width: 100%;
-    animation: none;
-  }
-}
-
-@media (max-width: 1280px) {
+@media (max-width: 1200px) {
   .count span {
     display: none;
   }
@@ -145,15 +98,11 @@
   }
 
   .brand {
-    margin-right: 0;
+    width: 32px;
   }
 }
 
 @media (max-width: 720px) {
-  .header {
-    padding: 10px 12px;
-  }
-
   .pipeline {
     flex: 1;
     width: auto;

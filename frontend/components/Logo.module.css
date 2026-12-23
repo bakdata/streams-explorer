@@ -1,0 +1,30 @@
+.logo {
+  flex: none;
+  fill: var(--accent);
+}
+
+.logo path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: 0.4;
+}
+
+.logo .flow {
+  display: none;
+}
+
+.logo[data-loading] .flow {
+  display: inline;
+  stroke-dasharray: 24 200;
+  stroke-dashoffset: 24;
+  stroke-linecap: round;
+  opacity: 1;
+  animation: flow 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -100;
+  }
+}

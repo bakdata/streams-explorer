@@ -1,72 +1,99 @@
+.content {
+  animation: appear var(--normal);
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
-.list {
-  margin: 0;
-  font-size: 13px;
+.link {
+  display: flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
 }
 
-.list dt {
-  color: var(--text-muted);
-  font-weight: 500;
+.link > * {
+  height: calc(var(--control) - 2px);
+  border-radius: 7px;
 }
 
-.list dd {
-  min-width: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
+.link > :first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
-.row {
+.link > :last-child {
+  border-left: 1px solid var(--border-strong);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.row,
+.block {
   display: grid;
-  grid-template-columns: minmax(110px, 2fr) 3fr;
-  gap: 12px;
   padding: 8px 0;
   border-top: 1px solid var(--border);
 }
 
+.row {
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+}
+
 .block {
-  display: grid;
   gap: 8px;
-  padding: 10px 0;
-  border-top: 1px solid var(--border);
+  padding-bottom: 0;
 }
 
-.list > :first-child {
-  padding-top: 0;
-  border-top: 0;
+.row dt,
+.block dt {
+  color: var(--text-muted);
 }
 
-.json {
-  padding: 10px 12px;
-  overflow-x: auto;
-  border-radius: 8px;
-  background: var(--surface-muted);
-  font-size: 11.5px;
+.row dd,
+.block dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.json :global(:is(.object-key-val, .variable-row)) {
-  position: relative;
+.block dt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
 }
 
-.json :global(.copy-to-clipboard-container) {
-  position: absolute;
-  top: 0;
-  right: 0;
-  padding: 2px 0 2px 6px;
-  background: var(--surface-muted);
+.skeleton {
+  animation: appear var(--normal) 200ms backwards;
 }
 
-.schema {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
+.bone {
+  height: 12px;
+  margin: 4px 0;
+  border-radius: 4px;
+  background: var(--hover);
+  animation: pulse 1.6s ease-in-out infinite;
 }
 
-.schema .json {
+.boneLink {
+  width: 160px;
+  height: var(--control);
+  margin: 0;
+  border-radius: var(--radius);
+}
+
+.boneBlock {
   width: 100%;
+  height: 112px;
+  margin: 0;
+  border-radius: var(--radius);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
 }

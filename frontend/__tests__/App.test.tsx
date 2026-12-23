@@ -1,11 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import nock from "nock";
 import App from "../components/App";
 
@@ -106,8 +101,7 @@ describe("Streams Explorer", () => {
     mockMetrics();
     mockGraph();
     renderApp("/?focus-node=missing");
-    expect(await screen.findByText(`Node "missing" doesn't exist`))
-      .toBeInTheDocument();
+    await screen.findAllByText(`Node "missing" doesn't exist`);
   });
 
   it("should update the url parameters", async () => {
@@ -117,20 +111,23 @@ describe("Streams Explorer", () => {
     renderApp("/?pipeline=test-pipeline");
     await screen.findByTestId("graph");
 
-    fireEvent.mouseDown(searchInput());
-    fireEvent.change(searchInput(), { target: { value: "topic" } });
-    fireEvent.click(await screen.findByTestId("node-option"));
+    await userEvent.type(searchInput(), "topic");
+    await userEvent.click(await screen.findByTestId("node-option"));
     expect(currentPath()).toBe(
       "/?pipeline=test-pipeline&focus-node=test-topic"
     );
     expect(await screen.findByTestId("details"))
       .toHaveTextContent("test-topic-name");
 
-    fireEvent.click(screen.getByLabelText("Close details"));
-    expect(screen.queryByTestId("details")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText("Close details"));
+    await waitFor(() =>
+      expect(screen.queryByTestId("details")).not.toBeInTheDocument()
+    );
 
-    fireEvent.mouseDown(within(pipelineSelect()).getByRole("combobox"));
-    fireEvent.click(await screen.findByTitle("All pipelines"));
+    await userEvent.click(pipelineSelect());
+    await userEvent.click(
+      await screen.findByRole("option", { name: "All pipelines" })
+    );
     expect(currentPath()).toBe("/");
     expect(searchInput()).toHaveValue("");
   });
@@ -144,7 +141,7 @@ describe("Streams Explorer", () => {
     const update = api().post("/api/update").reply(200, "null");
     renderApp("/?pipeline=missing");
 
-    await screen.findByText("Pipeline 'missing' not found");
+    await screen.findAllByText("Pipeline 'missing' not found");
     await screen.findByTestId("graph");
     expect(update.isDone()).toBe(true);
     expect(currentPath()).toBe("/");
@@ -172,13 +169,27 @@ describe("Streams Explorer", () => {
       .toBeInTheDocument();
   });
 
+  it("should report a failed update and keep the graph", async () => {
+    mockMetrics();
+    mockGraph();
+    renderApp("/");
+    await screen.findByTestId("graph");
+
+    mockMetrics();
+    api().post("/api/update").reply(200, "null");
+    api().get("/api/graph").reply(500);
+    await userEvent.click(screen.getByLabelText("Update graph"));
+    await screen.findAllByText("Failed loading graph");
+    expect(screen.getByTestId("graph")).toBeInTheDocument();
+  });
+
   it("should remember that metrics are off and not fetch them", async () => {
     mockMetrics();
     mockGraph();
     const { unmount } = renderApp("/");
     await screen.findByTestId("graph");
-    fireEvent.click(screen.getByTestId("settings-button"));
-    fireEvent.click(await screen.findByRole("radio", { name: "Off" }));
+    await userEvent.click(screen.getByTestId("settings-button"));
+    await userEvent.click(await screen.findByRole("radio", { name: "Off" }));
     expect(localStorage.getItem("metrics-interval")).toBe("0");
     unmount();
 
