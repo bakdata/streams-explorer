@@ -30,13 +30,6 @@ const pipelineGraph = {
   edges: [{ source: app.id, target: topic.id }],
 };
 
-const HEADER_HEIGHT = 64;
-
-export const position = ({ x, y }: { x: number; y: number }) => ({
-  x,
-  y: y + HEADER_HEIGHT,
-});
-
 export const nodes = { app, topic, otherTopic };
 
 export async function mockApi(page: Page) {

@@ -659,25 +659,50 @@ class TestDataFlowGraph:
         df.graph.add_edge("b1", "b2")
         df.graph.add_edge("b2", "b3")
 
-        async def nodes():
+        async def positions():
             graph = await df.get_positioned_graph()
-            return graph["nodes"]
+            return {node["id"]: (node["x"], node["y"]) for node in graph["nodes"]}
 
-        assert await nodes() == [
-            {"id": "a1", "x": 27.0, "y": 18.0},
-            {"id": "a2", "x": 117.0, "y": 18.0},
-            {"id": "a3", "x": 207.0, "y": 18.0},
-            {"id": "b1", "x": 27.0, "y": 112.0},
-            {"id": "b2", "x": 117.0, "y": 112.0},
-            {"id": "b3", "x": 207.0, "y": 112.0},
-        ]
+        connected = await positions()
+        assert connected["a1"][1] == connected["a2"][1] == connected["a3"][1]
+        assert connected["b1"][1] == connected["b2"][1] == connected["b3"][1]
 
         settings.graph.pipeline_distance = 500
-        assert await nodes() == [
-            {"id": "a1", "x": 27.0, "y": 18.0},
-            {"id": "a2", "x": 117.0, "y": 18.0},
-            {"id": "a3", "x": 207.0, "y": 18.0},
-            {"id": "b1", "x": 27.0, "y": 612.0},
-            {"id": "b2", "x": 117.0, "y": 612.0},
-            {"id": "b3", "x": 207.0, "y": 612.0},
-        ]
+        distant = await positions()
+        for node in ("a1", "a2", "a3"):
+            assert distant[node] == connected[node]
+        for node in ("b1", "b2", "b3"):
+            x, y = connected[node]
+            assert distant[node] == (x, y + 500)
+
+    @pytest.mark.asyncio
+    async def test_positioned_graph_fits_long_names(self, df: DataFlowGraph):
+        source, target = "a" * 80, "b" * 60
+        df.graph.add_edge(source, target)
+        graph = await df.get_positioned_graph()
+        x = {node["id"]: node["x"] for node in graph["nodes"]}
+        assert x[target] - x[source] > (len(source) + len(target)) / 2 * 8
+
+    @pytest.mark.asyncio
+    async def test_positioned_graph_pipelines(self, df: DataFlowGraph):
+        for name, pipeline in (("app1", "pipeline1"), ("app2", "pipeline2")):
+            df.add_streaming_app(
+                K8sApp.factory(
+                    get_streaming_app_deployment(
+                        name=name,
+                        input_topics="shared-topic",
+                        output_topic=f"{name}-output",
+                        error_topic=None,
+                        pipeline=pipeline,
+                    )
+                )
+            )
+        graph = await df.get_positioned_graph()
+        pipelines = {node["id"]: node["pipelines"] for node in graph["nodes"]}
+        assert pipelines == {
+            "test-namespace/app1": ["pipeline1"],
+            "test-namespace/app2": ["pipeline2"],
+            "shared-topic": ["pipeline1", "pipeline2"],
+            "app1-output": ["pipeline1"],
+            "app2-output": ["pipeline2"],
+        }

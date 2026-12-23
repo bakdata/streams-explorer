@@ -96,7 +96,6 @@ const App: React.FC = () => {
   const {
     data: metrics,
     isFetching: isFetchingMetrics,
-    refetch: refetchMetrics,
     error: metricsError,
   } = useGetMetricsApiMetricsGet({
     query: {
@@ -263,10 +262,8 @@ const App: React.FC = () => {
               {graph
                 ? (
                   <GraphVisualization
-                    data-testid="graph"
                     data={graph}
                     metrics={metrics ?? null}
-                    refetchMetrics={() => refetchMetrics()}
                     onClickNode={(node: Node) => setDetailNode(node)}
                     width={width ? width : window.innerWidth}
                     height={height ? height - 64 : window.innerHeight - 64}
