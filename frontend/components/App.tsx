@@ -1,15 +1,6 @@
-import { DownOutlined, LoadingOutlined } from "@ant-design/icons";
-import {
-  Alert,
-  Button,
-  Dropdown,
-  Layout,
-  MenuProps,
-  message,
-  Row,
-  Spin,
-} from "antd";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Alert, App as AntApp, Spin } from "antd";
+import { useEffect, useRef, useState } from "react";
 import { useResizeDetector } from "react-resize-detector";
 import {
   useGetMetricsApiMetricsGet,
@@ -17,82 +8,58 @@ import {
   useGetPositionedGraphApiGraphGet,
   useUpdateApiUpdatePost,
 } from "../lib/api/fetchers";
+import type { Node } from "../lib/api/model";
 import { useRouter } from "../lib/router";
-import DetailsCard from "./DetailsCard";
-import Node from "./graph/Node";
+import { ThemeProvider } from "../lib/theme";
+import style from "./App.module.css";
+import DetailsPanel from "./DetailsPanel";
+import { useAppStatuses } from "./graph/useAppStatuses";
 import GraphVisualization from "./graph/Visualization";
-import Search from "./Search";
-import Settings from "./Settings";
+import Header from "./Header";
+import { useStoredState } from "./useStoredState";
 
-const { Header, Content } = Layout;
+const NARROW_WIDTH = 720;
+const PANEL_WIDTH = 416;
+const NO_NODES: Node[] = [];
 
-const App: React.FC = () => {
-  const ALL_PIPELINES = "all pipelines";
-  const [currentPipeline, setCurrentPipeline] = useState(ALL_PIPELINES);
-  const [detailNode, setDetailNode] = useState<Node>();
-  const [focusedNode, setFocusedNode] = useState<Node>();
-  const router = useRouter();
-  const { query } = router;
-  const ref = useRef<HTMLDivElement>(null);
-  const onResize = useCallback(() => {}, []);
-  const { width, height } = useResizeDetector({
-    targetRef: ref,
-    refreshMode: "debounce",
-    refreshRate: 100,
-    onResize,
-  });
-  const DEFAULT_REFRESH_INTERVAL = 30;
-  const refreshIntervals: Record<number, string> = {
-    0: "off",
-    60: "60s",
-    30: "30s",
-    10: "10s",
-  };
-  const REFRESH_INTERVAL = "metrics-interval";
-  const [refreshInterval, setRefreshInterval] = useState(0);
-  const [animate, setAnimate] = useState(true);
+const toUrl = (params: Record<string, string | undefined>) => {
+  const search = new URLSearchParams(
+    Object.entries(params).flatMap(([key, value]) =>
+      value ? [[key, value]] : []
+    )
+  ).toString();
+  return search ? `/?${search}` : "/";
+};
 
-  // on initial page load
-  useEffect(() => {
-    const storedRefreshInterval = Number(
-      localStorage.getItem(REFRESH_INTERVAL) || DEFAULT_REFRESH_INTERVAL
-    );
-    setRefreshInterval(storedRefreshInterval);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+const Explorer = () => {
+  const { query, push } = useRouter();
+  const { message } = AntApp.useApp();
+  const queryClient = useQueryClient();
+  const pipeline = query.pipeline;
+  const focusId = query["focus-node"];
+  const [selectedId, setSelectedId] = useState<string>();
+  const [focus, setFocus] = useState<{ id: string }>();
+  const [refreshInterval, setRefreshInterval] = useStoredState<number>(
+    "metrics-interval",
+    30
+  );
+  const [animate, setAnimate] = useStoredState<boolean>("animate", true);
+  const statuses = useAppStatuses();
+  const stage = useRef<HTMLDivElement>(null);
+  const { width = 0, height = 0 } = useResizeDetector({ targetRef: stage });
 
-  useEffect(() => {
-    localStorage.setItem(REFRESH_INTERVAL, refreshInterval.toString());
-  }, [refreshInterval]);
-
-  const {
-    mutate: updateMutate,
-    mutateAsync: updateMutateAsync,
-    isPending: isUpdating,
-  } = useUpdateApiUpdatePost();
-
+  const { mutateAsync: update, isPending: isUpdating } =
+    useUpdateApiUpdatePost();
   const {
     data: graph,
     isLoading: isLoadingGraph,
     error: graphError,
+    refetch: refetchGraph,
   } = useGetPositionedGraphApiGraphGet(
-    currentPipeline !== ALL_PIPELINES
-      ? { pipeline_name: currentPipeline }
-      : undefined
+    pipeline ? { pipeline_name: pipeline } : undefined
   );
-
-  const {
-    refetch: retryPipelineGraph,
-  } = useGetPositionedGraphApiGraphGet(
-    { pipeline_name: currentPipeline },
-    { query: { enabled: false } }
-  );
-
-  const {
-    data: pipelines,
-    isLoading: isLoadingPipelines,
-    error: pipelineError,
-  } = useGetPipelinesApiPipelinesGet();
-
+  const { data: pipelines, error: pipelineError } =
+    useGetPipelinesApiPipelinesGet();
   const {
     data: metrics,
     isFetching: isFetchingMetrics,
@@ -100,213 +67,149 @@ const App: React.FC = () => {
   } = useGetMetricsApiMetricsGet({
     query: {
       enabled: refreshInterval > 0,
-      refetchInterval: refreshInterval > 0 ? refreshInterval * 1000 : false,
+      refetchInterval: refreshInterval > 0 && refreshInterval * 1000,
     },
   });
 
+  const nodes = graph?.nodes ?? NO_NODES;
+  const selected = nodes.find(({ id }) => id === selectedId);
+  const isNarrow = width < NARROW_WIDTH;
+
   useEffect(() => {
-    if (!graph) return;
-
-    const pipeline = query.pipeline;
-    if (pipeline) {
-      setCurrentPipeline(pipeline);
+    if (!graph || !focusId) return;
+    if (!graph.nodes.some(({ id }) => id === focusId)) {
+      message.error(`Node "${focusId}" doesn't exist`, 5);
+      return;
     }
-
-    const focusNode = query["focus-node"];
-    if (focusNode) {
-      const node = graph?.nodes.find((node) => node.id === focusNode);
-      if (node) {
-        setDetailNode(node);
-        setFocusedNode(node);
-      }
-    }
-  }, [graph, query]);
+    setSelectedId(focusId);
+    setFocus((previous) =>
+      previous?.id === focusId ? previous : { id: focusId }
+    );
+  }, [graph, focusId, message]);
 
   useEffect(() => {
     if (!graphError) return;
-
     const detail: unknown = graphError.info?.detail;
     message.error(
       typeof detail === "string" ? detail : "Failed loading graph",
       5
     );
+    if (graphError.status !== 404 || !pipeline) return;
 
-    if (graphError.status !== 404 || currentPipeline === ALL_PIPELINES) return;
-
-    // Pipeline not found — scrape then retry, sequentially.
     const hideMessage = message.warning("Refreshing pipelines", 0);
     (async () => {
       try {
-        await updateMutateAsync();
-        await retryPipelineGraph();
+        await update();
+        await refetchGraph({ throwOnError: true });
         message.success("Found pipeline!");
       } catch {
-        redirectAllPipelines();
+        message.info("Redirecting to all pipelines");
+        push("/");
       } finally {
         hideMessage();
       }
     })();
-  }, [graphError]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const redirectAllPipelines = () => {
-    message.info("Redirecting to all pipelines");
-    setCurrentPipeline(ALL_PIPELINES);
-    router.push("/");
-  };
+    // the retry must only run once per failed pipeline
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pipeline, graphError?.status]);
 
   useEffect(() => {
-    if (metricsError) {
-      message.warning("Failed fetching metrics");
-    }
-  }, [metricsError]);
+    if (metricsError) message.warning("Failed fetching metrics");
+  }, [metricsError, message]);
 
   useEffect(() => {
-    if (pipelineError) {
-      message.error("Failed loading pipeline names");
+    if (pipelineError) message.error("Failed loading pipeline names");
+  }, [pipelineError, message]);
+
+  const focusNode = (id: string) => {
+    setSelectedId(id);
+    setFocus({ id });
+    push(toUrl({ pipeline, "focus-node": id }));
+  };
+
+  const updateGraph = async () => {
+    try {
+      await update();
+      await queryClient.invalidateQueries();
+    } catch {
+      message.error("Failed to update!");
     }
-  }, [pipelineError]);
-
-  const pipelineMenu: MenuProps = {
-    items: [
-      { key: ALL_PIPELINES, label: <i>{ALL_PIPELINES}</i> },
-      ...(pipelines?.pipelines ?? []).map((name) => ({
-        key: name,
-        label: name,
-      })),
-    ],
-    onClick: ({ key }) => {
-      router.push(key === ALL_PIPELINES ? "/" : `/?pipeline=${key}`);
-      setCurrentPipeline(key);
-      setFocusedNode(undefined);
-    },
   };
-
-  const refreshMenu: MenuProps = {
-    items: Object.entries(refreshIntervals).map(([key, label]) => ({
-      key,
-      label,
-    })),
-    onClick: ({ key }) => setRefreshInterval(Number(key)),
-  };
-
-  if (
-    !isLoadingGraph
-    && !isLoadingPipelines
-    && !isUpdating
-  ) {
-    return (
-      <div ref={ref} className="application">
-        <Layout className="layout">
-          <Header className="header">
-            <div>
-              Pipeline:&nbsp;
-              <Dropdown menu={pipelineMenu} placement="bottomLeft" arrow>
-                <Button data-testid="pipeline-current">
-                  {currentPipeline}
-                </Button>
-              </Dropdown>
-            </div>
-            <Search
-              nodes={graph?.nodes}
-              focusedNode={focusedNode}
-              setFocusedNode={setFocusedNode}
-              setDetailNode={setDetailNode}
-            />
-            <div className="headerActions">
-              <Button
-                type="dashed"
-                ghost
-                onClick={() => {
-                  updateMutate(undefined, {
-                    onSuccess: () => router.reload(),
-                    onError: () => message.error("Failed to update!"),
-                  });
-                }}
-              >
-                Update Graphs
-              </Button>
-              <Settings animate={animate} setAnimate={setAnimate} />
-              <div>
-                Metrics refresh:&nbsp;
-                <Dropdown menu={refreshMenu}>
-                  <a
-                    className="metricsRefresh"
-                    href="/#"
-                    onClick={(e) => e.preventDefault()}
-                  >
-                    {refreshIntervals[refreshInterval]} <DownOutlined />
-                  </a>
-                </Dropdown>
-              </div>
-            </div>
-            {isFetchingMetrics && (
-              <Spin
-                data-testid="metrics-spinner"
-                style={{
-                  position: "fixed",
-                  top: "1.5em",
-                  right: "1em",
-                }}
-                indicator={<LoadingOutlined spin />}
-              />
-            )}
-          </Header>
-          <Content
-            style={{
-              minHeight: "100vh",
-              paddingTop: "64px",
-              position: "relative",
-            }}
-          >
-            <Row style={{ position: "fixed" }}>
-              {graph
-                ? (
-                  <GraphVisualization
-                    data={graph}
-                    metrics={metrics ?? null}
-                    onClickNode={(node: Node) => setDetailNode(node)}
-                    width={width ? width : window.innerWidth}
-                    height={height ? height - 64 : window.innerHeight - 64}
-                    focusedNode={focusedNode}
-                    animate={animate}
-                  />
-                )
-                : (
-                  <Alert
-                    title="Error"
-                    description="Could not load graph"
-                    type="error"
-                    showIcon
-                  />
-                )}
-            </Row>
-            <Row
-              style={{
-                padding: "0 50px",
-                width: width,
-                zIndex: 1,
-                top: height ? height - 147 : 400,
-                position: "absolute",
-              }}
-            >
-              <DetailsCard node={detailNode} />
-            </Row>
-          </Content>
-        </Layout>
-      </div>
-    );
-  }
 
   return (
-    <div ref={ref} className="application">
-      <div className="spinningContainer">
-        <Spin
-          data-testid="loading"
-          description={isUpdating ? "Updating Pipelines..." : "Loading..."}
-        />
-      </div>
+    <div className={style.app}>
+      <Header
+        pipelines={pipelines?.pipelines ?? []}
+        pipeline={pipeline}
+        onPipelineChange={(name) => {
+          setSelectedId(undefined);
+          setFocus(undefined);
+          push(toUrl({ pipeline: name }));
+        }}
+        nodes={nodes}
+        statuses={statuses}
+        focusedId={focus?.id}
+        onFocus={focusNode}
+        onUpdate={updateGraph}
+        isUpdating={isUpdating}
+        isFetchingMetrics={isFetchingMetrics}
+        settings={{
+          animate,
+          setAnimate,
+          refreshInterval,
+          setRefreshInterval,
+        }}
+      />
+      <main ref={stage} className={style.stage}>
+        {graph && width > 0 && (
+          <GraphVisualization
+            data={graph}
+            metrics={metrics}
+            statuses={statuses}
+            selectedId={selected?.id}
+            onSelect={setSelectedId}
+            width={width}
+            height={height}
+            insets={selected
+              ? isNarrow
+                ? { right: 0, bottom: height / 2 }
+                : { right: PANEL_WIDTH, bottom: 0 }
+              : undefined}
+            focus={focus}
+            animate={animate}
+          />
+        )}
+        {isLoadingGraph && (
+          <div className={style.center} data-testid="loading">
+            <Spin size="large" description="Loading graph" />
+          </div>
+        )}
+        {graphError && !isUpdating && !isLoadingGraph && !graph && (
+          <div className={style.center}>
+            <Alert
+              title="Could not load the graph"
+              type="error"
+              showIcon
+            />
+          </div>
+        )}
+        {selected && (
+          <DetailsPanel
+            node={selected}
+            status={statuses.get(selected.id)}
+            metric={metrics?.find(({ node_id }) => node_id === selected.id)}
+            onClose={() => setSelectedId(undefined)}
+          />
+        )}
+      </main>
     </div>
   );
 };
+
+const App = () => (
+  <ThemeProvider>
+    <Explorer />
+  </ThemeProvider>
+);
 
 export default App;

@@ -1,5 +1,6 @@
 import type { Node, NodeProps } from "@xyflow/react";
 import { memo } from "react";
+import NodeIcon from "../NodeIcon";
 import style from "./graph.module.css";
 import type { AppStatus, GraphNode, MetricText } from "./model";
 
@@ -28,7 +29,7 @@ const NodeCard = ({ data, selected }: NodeProps<CardNode>) => {
       data-status={status}
       className={`${style.card} ${selected ? style.selected : ""}`}
     >
-      <img src={`${node.type}.svg`} alt="" />
+      <NodeIcon type={node.type} />
       <div>
         <div className={style.name}>{node.label}</div>
         <div className={style.metrics}>

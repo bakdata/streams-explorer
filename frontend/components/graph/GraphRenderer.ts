@@ -8,6 +8,7 @@ import {
   placeLabels,
 } from "./pipelineLabels";
 import type { GraphTheme } from "./theme";
+import { lightTheme } from "./theme";
 
 export const CARD_ZOOM = 0.35;
 const STRAIGHT_EDGE_ZOOM = 0.12;
@@ -57,6 +58,7 @@ export class GraphRenderer {
   private readonly cardCurves: Curve[];
   private readonly overviewCurves: Curve[];
   private readonly failed = new Set<string>();
+  private theme: GraphTheme = lightTheme;
   private statuses: ReadonlyMap<string, AppStatus> = new Map();
   private active: ReadonlySet<string> = new Set();
   private view: View = { x: 0, y: 0, zoom: 1 };
@@ -73,8 +75,7 @@ export class GraphRenderer {
   constructor(
     private readonly stillCanvas: HTMLCanvasElement,
     private readonly motionCanvas: HTMLCanvasElement,
-    private readonly model: GraphModel,
-    private readonly theme: GraphTheme
+    private readonly model: GraphModel
   ) {
     this.still = stillCanvas.getContext("2d")!;
     this.motion = motionCanvas.getContext("2d")!;
@@ -103,6 +104,11 @@ export class GraphRenderer {
     // the cards move right away, a frame of delay would tear the edges off
     this.draw();
     if (this.moving.length > 0) this.drawDots(performance.now());
+  }
+
+  setTheme(theme: GraphTheme) {
+    this.theme = theme;
+    this.requestDraw();
   }
 
   setStatuses(statuses: ReadonlyMap<string, AppStatus>) {

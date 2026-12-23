@@ -1,103 +1,60 @@
-import { DownOutlined } from "@ant-design/icons";
-import ReactJson from "@microlink/react-json-view";
-import { Alert, Button, Dropdown, MenuProps, Space, Spin } from "antd";
-import React, { useEffect, useState } from "react";
+import { Alert, Select, Skeleton } from "antd";
+import { useState } from "react";
 import {
   useGetNodeSchemaApiNodeNodeIdSchemaVersionGet,
   useGetNodeSchemaVersionsApiNodeNodeIdSchemaGet,
 } from "../lib/api/fetchers";
 import style from "./Details.module.css";
+import Json from "./Json";
 
-interface SchemaProps {
-  nodeId: string;
-}
+const Schema = ({ nodeId }: { nodeId: string }) => {
+  const [selected, setSelected] = useState<number>();
+  const { data: versions = [], isLoading } =
+    useGetNodeSchemaVersionsApiNodeNodeIdSchemaGet(nodeId);
+  const version = selected ?? versions.at(-1);
+  const { data: schema, isLoading: isLoadingSchema } =
+    useGetNodeSchemaApiNodeNodeIdSchemaVersionGet(nodeId, version!);
 
-const Schema = ({ nodeId }: SchemaProps) => {
-  const [schemaVersion, setSchemaVersion] = useState<number | null>(null);
-  const {
-    data: versions,
-    isLoading: versionsLoading,
-    error: versionsError,
-  } = useGetNodeSchemaVersionsApiNodeNodeIdSchemaGet(nodeId);
-
-  const menu: MenuProps = {
-    items: versions?.map((version) => ({
-      key: version,
-      label: `v${version}`,
-    })),
-    onClick: ({ key }) => setSchemaVersion(Number(key)),
-  };
-
-  const {
-    data: schema,
-    refetch: fetchSchema,
-    isFetching: schemaLoading,
-    error: schemaError,
-  } = useGetNodeSchemaApiNodeNodeIdSchemaVersionGet(
-    nodeId,
-    schemaVersion as number,
-    { query: { enabled: false } }
-  );
-
-  useEffect(() => {
-    if (versions) {
-      setSchemaVersion(versions[versions.length - 1]);
-    }
-  }, [versions]);
-
-  useEffect(() => {
-    if (schemaVersion) {
-      fetchSchema();
-    }
-  }, [schemaVersion]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  if (schemaLoading || versionsLoading) {
-    return (
-      <div className={style.loadingSpinnerContainer}>
-        <Spin description="Loading schema..." />
-      </div>
-    );
-  }
-
-  if (!versions || !versions.length || versionsError) {
+  if (isLoading) return <Skeleton active title={false} />;
+  if (version === undefined) {
     return (
       <Alert
         data-testid="no-schema-versions"
         title="No schema available"
-        type="warning"
-        style={{ width: "14em", textAlign: "center" }}
+        type="info"
       />
     );
   }
-  if (!schema || schemaError) {
-    return (
-      <Alert
-        data-testid="no-schema"
-        title="Error loading schema"
-        type="error"
-      />
-    );
-  }
-  if (schemaVersion && schema) {
-    return (
-      <Space orientation="vertical">
-        <Dropdown menu={menu} disabled={versions.length < 2}>
-          <Button data-testid="schema-version">
-            v{schemaVersion} <DownOutlined />
-          </Button>
-        </Dropdown>
-        <div className={style.jsonDetail} data-testid="schema">
-          <ReactJson
-            name={false}
-            src={schema}
-            displayDataTypes={false}
-            collapsed={false}
-          />
+  return (
+    <div className={style.schema}>
+      {versions.length > 1 && (
+        <Select
+          size="small"
+          data-testid="schema-version"
+          aria-label="Schema version"
+          value={version}
+          onChange={setSelected}
+          options={versions.toReversed().map((value) => ({
+            value,
+            label: `v${value}`,
+          }))}
+        />
+      )}
+      {isLoadingSchema && <Skeleton active title={false} />}
+      {!isLoadingSchema && !schema && (
+        <Alert
+          data-testid="no-schema"
+          title="Error loading schema"
+          type="error"
+        />
+      )}
+      {schema && (
+        <div data-testid="schema" style={{ width: "100%" }}>
+          <Json value={schema} />
         </div>
-      </Space>
-    );
-  }
-  return null;
+      )}
+    </div>
+  );
 };
 
 export default Schema;

@@ -1,68 +1,42 @@
+:root {
+  color-scheme: light dark;
+
+  --background: light-dark(#f5f7fa, #0f131a);
+  --surface: light-dark(#ffffff, #171b24);
+  --surface-raised: light-dark(#ffffff, #1b212c);
+  --surface-muted: light-dark(#f1f4f8, #11151d);
+  --border: light-dark(#dfe4ec, #2b3443);
+  --text: light-dark(#1f2937, #e5e9f0);
+  --text-muted: light-dark(#5b6880, #94a0b3);
+  --accent: light-dark(#2f6fc4, #6ea8fe);
+  --running: light-dark(#4caf6a, #4cb36c);
+  --paused: light-dark(#a3aab5, #6b7280);
+  --failed: light-dark(#cf1322, #ff7875);
+  --warning: light-dark(#b45309, #ffa940);
+  --icon-tile: light-dark(transparent, #dfe5ee);
+  --shadow: 0 8px 28px light-dark(#0f172a1f, #00000073);
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
 body {
   margin: 0;
-  font-family:
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    "Roboto",
-    "Oxygen",
-    "Ubuntu",
-    "Cantarell",
-    "Fira Sans",
-    "Droid Sans",
-    "Helvetica Neue",
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-code {
-  font-family:
-    source-code-pro,
-    Menlo,
-    Monaco,
-    Consolas,
-    "Courier New",
-    monospace;
-}
-
-body {
-  background-color: #f0f2f5 !important;
-}
-
-.application {
-  text-align: center;
-  border-radius: 4px;
-}
-
-.spinningContainer {
-  padding-top: 50vh;
-  min-height: 100vh;
-}
-
-.layout {
-  background: transparent;
-}
-
-.header {
-  position: fixed;
-  z-index: 2;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 40px;
-  padding: 0 70px;
-  background: #383838;
-  color: rgb(255 255 255 / 65%);
-}
-
-.headerActions {
-  display: flex;
-  align-items: center;
-  gap: 40px;
-  margin-left: auto;
-}
-
-.metricsRefresh {
-  color: inherit;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font);
 }

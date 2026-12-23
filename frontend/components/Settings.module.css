@@ -1,4 +1,8 @@
-.setting {
-  font-weight: bold;
-  padding-right: 16px;
+.settings {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-items: start;
+  gap: 14px 20px;
+  padding: 4px;
 }

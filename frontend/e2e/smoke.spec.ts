@@ -7,12 +7,15 @@ const card = (page: Page, label: string) =>
     has: page.getByText(label, { exact: true }),
   });
 
+const details = (page: Page) => page.getByTestId("details");
+const pipelineSelect = (page: Page) => page.getByTestId("pipeline-select");
+
 test("shows details of a clicked node", async ({ page }) => {
   await mockApi(page);
   await page.goto("/");
   await card(page, "app").click();
 
-  await expect(page.getByText("app - Details")).toBeVisible();
+  await expect(details(page)).toContainText("app");
   await expect(page.getByText("Partitions")).toBeVisible();
   await expect(page.getByText("checkout")).toBeVisible();
 });
@@ -42,36 +45,48 @@ test("fits the metrics of a node with a short name", async ({ page }) => {
   ).toBe(true);
 });
 
+test("doesn't move the JSON when its copy button appears", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/?focus-node=orders");
+  const json = page.locator(".react-json-view");
+  const row = json.locator(".variable-row");
+  const before = [await json.boundingBox(), await row.boundingBox()];
+
+  await row.hover();
+  await expect(row.getByTitle("Copy to clipboard")).toBeVisible();
+  expect([await json.boundingBox(), await row.boundingBox()]).toEqual(before);
+});
+
 test("switches to a pipeline", async ({ page }) => {
   await mockApi(page);
   await page.goto("/");
 
-  await page.getByTestId("pipeline-current").hover();
+  await pipelineSelect(page).click();
   const graph = page.waitForResponse("**/api/graph?pipeline_name=shop");
-  await page.getByText("shop", { exact: true }).click();
+  await page.getByTitle("shop").click();
   await graph;
 
   await expect(page).toHaveURL("/?pipeline=shop");
-  await expect(page.getByTestId("pipeline-current")).toHaveText("shop");
+  await expect(pipelineSelect(page)).toContainText("shop");
 });
 
 test("opens a pipeline and node from the URL", async ({ page }) => {
   await mockApi(page);
   await page.goto("/?pipeline=shop&focus-node=orders");
 
-  await expect(page.getByTestId("pipeline-current")).toHaveText("shop");
-  await expect(page.getByText("orders - Details")).toBeVisible();
+  await expect(pipelineSelect(page)).toContainText("shop");
+  await expect(details(page)).toContainText("orders");
 });
 
 test("finds a node through the search", async ({ page }) => {
   await mockApi(page);
   await page.goto("/");
 
-  await page.getByRole("combobox").fill("pay");
+  await page.getByTestId("node-select").getByRole("combobox").fill("pay");
   await page.getByTestId("node-option").filter({ hasText: "payments" }).click();
 
   await expect(page).toHaveURL("/?focus-node=payments");
-  await expect(page.getByText("payments - Details")).toBeVisible();
+  await expect(details(page)).toContainText("payments");
 });
 
 test("updates the graph when an app fails", async ({ page }) => {
@@ -101,15 +116,79 @@ test("shows the full name of a node in the overview", async ({ page }) => {
   await expect(page.getByTestId("graph-tooltip")).toContainText("app");
 
   await page.mouse.click(x + 21, y + 20);
-  await expect(page.getByText("app - Details")).toBeVisible();
+  await expect(details(page)).toContainText("app");
 });
 
-test("keeps the graph visible with a dark system theme", async ({ page }) => {
+const brightness = (page: Page) =>
+  page.evaluate(() => {
+    const [red] = getComputedStyle(document.body).backgroundColor
+      .match(/\d+/g)!.map(Number);
+    return red < 64 ? "dark" : red > 192 ? "light" : "unclear";
+  });
+
+const countDrawnPixels = (page: Page) =>
+  page.getByTestId("graph-canvas").evaluate((element) => {
+    const canvas = element as HTMLCanvasElement;
+    const { data } = canvas.getContext("2d")!
+      .getImageData(0, 0, canvas.width, canvas.height);
+    return data.filter((value, index) => index % 4 === 3 && value > 0).length;
+  });
+
+test("shows the graph on a dark page with a dark system theme", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await mockApi(page);
   await page.goto("/");
 
   await expect(card(page, "app")).toBeVisible();
-  await expect(page.getByTestId("graph-canvas").locator("~ .react-flow"))
+  expect(await brightness(page)).toBe("dark");
+  await expect(page.locator(".react-flow"))
     .toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect.poll(() => countDrawnPixels(page)).toBeGreaterThan(0);
+});
+
+test("keeps the chosen theme after a reload", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await mockApi(page);
+  await page.goto("/");
+  expect(await brightness(page)).toBe("light");
+
+  await page.getByTestId("settings-button").click();
+  await page.getByText("Dark", { exact: true }).click();
+  await expect.poll(() => brightness(page)).toBe("dark");
+  await page.reload();
+  await expect.poll(() => brightness(page)).toBe("dark");
+});
+
+test("shows the whole graph next to the details", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 700 });
+  await mockApi(page);
+  await page.goto("/?focus-node=orders");
+  const panel = (await details(page).boundingBox())!;
+
+  await page.getByLabel("Show whole graph").click();
+  await expect.poll(async () => {
+    const boxes = await Promise.all(
+      ["app", "orders", "payments"].map((label) =>
+        card(page, label).boundingBox()
+      )
+    );
+    return Math.max(...boxes.map((box) => box ? box.x + box.width : Infinity));
+  }).toBeLessThan(panel.x);
+});
+
+test("fits on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockApi(page);
+  await page.goto("/?focus-node=orders");
+
+  await expect(details(page)).toBeInViewport({ ratio: 1 });
+  await expect(card(page, "orders")).toBeInViewport({ ratio: 1 });
+  for (const id of ["pipeline-select", "node-select", "settings-button"]) {
+    await expect(page.getByTestId(id)).toBeInViewport({ ratio: 1 });
+  }
+  const panel = (await details(page).boundingBox())!;
+  await expect.poll(async () => {
+    const { y, height } = (await card(page, "orders").boundingBox())!;
+    return y + height;
+  }).toBeLessThan(panel.y);
 });

@@ -1,61 +1,73 @@
 import { SettingOutlined } from "@ant-design/icons";
-import { Button, Col, Modal, Row, Switch, Tooltip } from "antd";
-import React, { useEffect, useState } from "react";
+import { Button, Popover, Segmented, Switch } from "antd";
+import type { ThemeMode } from "../lib/theme";
+import { useTheme } from "../lib/theme";
 import style from "./Settings.module.css";
 
-const ANIMATE = "animate";
-
-interface SettingsProps {
+export interface SettingsProps {
   animate: boolean;
-  setAnimate: Function;
+  setAnimate: (animate: boolean) => void;
+  refreshInterval: number;
+  setRefreshInterval: (seconds: number) => void;
 }
 
-const Settings = ({ animate, setAnimate }: SettingsProps) => {
-  const [visible, setVisible] = useState(false);
+const THEMES: { value: ThemeMode; label: string }[] = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
 
-  // on initial page load
-  useEffect(() => {
-    const storedAnimate = localStorage.getItem(ANIMATE);
-    if (storedAnimate) setAnimate(storedAnimate === "true");
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+const INTERVALS = [
+  { value: 0, label: "Off" },
+  { value: 10, label: "10s" },
+  { value: 30, label: "30s" },
+  { value: 60, label: "60s" },
+];
 
-  // save state to local storage
-  useEffect(() => {
-    localStorage.setItem(ANIMATE, animate.toString());
-  }, [animate]);
-
-  const onChange = (checked: boolean) => setAnimate(checked);
-
+const Settings = ({
+  animate,
+  setAnimate,
+  refreshInterval,
+  setRefreshInterval,
+}: SettingsProps) => {
+  const { mode, setMode } = useTheme();
   return (
-    <>
-      <Tooltip title="Settings">
-        <Button
-          data-testid="settings-button"
-          type="text"
-          icon={<SettingOutlined style={{ fontSize: "16px", color: "#fff" }} />}
-          onClick={() => setVisible(true)}
-        />
-      </Tooltip>
-      <Modal
-        title="Settings"
-        open={visible}
-        footer={null}
-        onCancel={() => setVisible(false)}
-      >
-        <Row>
-          <Col flex="none">
-            <div className={style.setting}>Animate data flow:</div>
-          </Col>
-          <Col flex="auto">
-            <Switch
-              data-testid="animate"
-              checked={animate}
-              onChange={onChange}
-            />
-          </Col>
-        </Row>
-      </Modal>
-    </>
+    <Popover
+      trigger="click"
+      placement="bottomRight"
+      content={
+        <div className={style.settings}>
+          <span>Theme</span>
+          <Segmented
+            aria-label="Theme"
+            options={THEMES}
+            value={mode}
+            onChange={setMode}
+          />
+          <span>Refresh metrics</span>
+          <Segmented
+            aria-label="Refresh metrics"
+            options={INTERVALS}
+            value={refreshInterval}
+            onChange={setRefreshInterval}
+          />
+          <span>Animate data flow</span>
+          <Switch
+            data-testid="animate"
+            aria-label="Animate data flow"
+            checked={animate}
+            onChange={setAnimate}
+          />
+        </div>
+      }
+    >
+      <Button
+        type="text"
+        data-testid="settings-button"
+        aria-label="Settings"
+        icon={<SettingOutlined />}
+      />
+    </Popover>
   );
 };
 

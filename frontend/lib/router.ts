@@ -5,8 +5,6 @@ const push = (url: string) => {
   window.dispatchEvent(new PopStateEvent("popstate"));
 };
 
-const reload = () => window.location.reload();
-
 export const useRouter = () => {
   const [search, setSearch] = useState(window.location.search);
 
@@ -22,5 +20,5 @@ export const useRouter = () => {
     [search]
   );
 
-  return { query, push, reload };
+  return { query, push };
 };
