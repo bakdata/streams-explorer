@@ -155,8 +155,9 @@ const Flow = ({
       y2: y2 * CELL_HEIGHT,
     };
     return model.nodes
-      .filter(({ x, y }) =>
-        x > area.x1 && x < area.x2 && y > area.y1 && y < area.y2
+      .filter(({ x, y, width, height }) =>
+        x + width / 2 > area.x1 && x - width / 2 < area.x2
+        && y + height / 2 > area.y1 && y - height / 2 < area.y2
       )
       .map((node): CardNode => ({
         id: node.id,
