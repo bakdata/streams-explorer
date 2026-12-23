@@ -48,13 +48,19 @@ test("fits the metrics of a node with a short name", async ({ page }) => {
 test("doesn't move the JSON when its copy button appears", async ({ page }) => {
   await mockApi(page);
   await page.goto("/?focus-node=orders");
-  const json = page.locator(".react-json-view");
-  const row = json.locator(".variable-row");
-  const before = [await json.boundingBox(), await row.boundingBox()];
+  const labels = details(page).getByTestId("node-info");
+  const row = page.getByTestId("json-row").filter({ hasText: "checkout" });
+  await expect(row).toBeVisible();
+  await details(page).evaluate((element) =>
+    Promise.all(
+      element.getAnimations({ subtree: true }).map(({ finished }) => finished)
+    )
+  );
+  const before = [await labels.boundingBox(), await row.boundingBox()];
 
   await row.hover();
-  await expect(row.getByTitle("Copy to clipboard")).toBeVisible();
-  expect([await json.boundingBox(), await row.boundingBox()]).toEqual(before);
+  await expect(row.getByLabel("Copy value")).toHaveCSS("opacity", "1");
+  expect([await labels.boundingBox(), await row.boundingBox()]).toEqual(before);
 });
 
 test("switches to a pipeline", async ({ page }) => {
@@ -63,7 +69,7 @@ test("switches to a pipeline", async ({ page }) => {
 
   await pipelineSelect(page).click();
   const graph = page.waitForResponse("**/api/graph?pipeline_name=shop");
-  await page.getByTitle("shop").click();
+  await page.getByRole("option", { name: "shop" }).click();
   await graph;
 
   await expect(page).toHaveURL("/?pipeline=shop");

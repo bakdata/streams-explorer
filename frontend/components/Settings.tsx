@@ -1,8 +1,12 @@
-import { SettingOutlined } from "@ant-design/icons";
-import { Button, Popover, Segmented, Switch } from "antd";
+import { Popover } from "@base-ui/react/popover";
+import { Settings2 } from "lucide-react";
 import type { ThemeMode } from "../lib/theme";
 import { useTheme } from "../lib/theme";
 import style from "./Settings.module.css";
+import IconButton from "./ui/IconButton";
+import popup from "./ui/Popup.module.css";
+import Segmented from "./ui/Segmented";
+import Switch from "./ui/Switch";
 
 export interface SettingsProps {
   animate: boolean;
@@ -32,42 +36,50 @@ const Settings = ({
 }: SettingsProps) => {
   const { mode, setMode } = useTheme();
   return (
-    <Popover
-      trigger="click"
-      placement="bottomRight"
-      content={
-        <div className={style.settings}>
-          <span>Theme</span>
-          <Segmented
-            aria-label="Theme"
-            options={THEMES}
-            value={mode}
-            onChange={setMode}
-          />
-          <span>Refresh metrics</span>
-          <Segmented
-            aria-label="Refresh metrics"
-            options={INTERVALS}
-            value={refreshInterval}
-            onChange={setRefreshInterval}
-          />
-          <span>Animate data flow</span>
-          <Switch
-            data-testid="animate"
-            aria-label="Animate data flow"
-            checked={animate}
-            onChange={setAnimate}
-          />
-        </div>
-      }
-    >
-      <Button
-        type="text"
-        data-testid="settings-button"
-        aria-label="Settings"
-        icon={<SettingOutlined />}
+    <Popover.Root>
+      <Popover.Trigger
+        render={
+          <IconButton label="Settings" data-testid="settings-button">
+            <Settings2 size={16} />
+          </IconButton>
+        }
       />
-    </Popover>
+      <Popover.Portal>
+        <Popover.Positioner
+          className={popup.positioner}
+          align="end"
+          sideOffset={6}
+          collisionPadding={12}
+        >
+          <Popover.Popup
+            className={`${popup.popup} ${style.settings}`}
+            aria-label="Settings"
+          >
+            <span>Theme</span>
+            <Segmented
+              label="Theme"
+              options={THEMES}
+              value={mode}
+              onChange={setMode}
+            />
+            <span>Refresh metrics</span>
+            <Segmented
+              label="Refresh metrics"
+              options={INTERVALS}
+              value={refreshInterval}
+              onChange={setRefreshInterval}
+            />
+            <span>Animate data flow</span>
+            <Switch
+              data-testid="animate"
+              aria-label="Animate data flow"
+              checked={animate}
+              onCheckedChange={setAnimate}
+            />
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 };
 

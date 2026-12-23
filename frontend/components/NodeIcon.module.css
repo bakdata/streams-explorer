@@ -1,5 +1,18 @@
 .icon {
+  position: relative;
+  display: flex;
   flex: none;
+}
+
+.icon img {
   border-radius: 25%;
   background: var(--icon-tile);
+}
+
+.icon svg {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--card, var(--surface-raised));
 }

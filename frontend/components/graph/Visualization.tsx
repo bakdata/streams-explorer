@@ -6,13 +6,13 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { ExpandOutlined, MinusOutlined, PlusOutlined } from "@ant-design/icons";
-import { Button } from "antd";
+import { Maximize, Minus, Plus } from "lucide-react";
 import type { MouseEvent } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Graph, Metric } from "../../lib/api/model";
 import { useTheme } from "../../lib/theme";
 import NodeIcon from "../NodeIcon";
+import IconButton from "../ui/IconButton";
 import style from "./graph.module.css";
 import type { Hover } from "./GraphRenderer";
 import { CARD_ZOOM, GraphRenderer } from "./GraphRenderer";
@@ -257,17 +257,15 @@ const Flow = ({
             top: tooltip.y + 16,
           }}
         >
-          <NodeIcon type={hovered.type} />
+          <NodeIcon
+            type={hovered.type}
+            size={28}
+            status={hoveredStatus}
+          />
           <div>
             <div className={style.name}>{hovered.label}</div>
             <div className={style.metrics}>
               {hovered.pipelines.join(", ")}
-              {hoveredStatus && hoveredStatus !== "running" && (
-                <span className={style[hoveredStatus]}>
-                  {hovered.pipelines.length > 0 && " · "}
-                  {hoveredStatus}
-                </span>
-              )}
               <div>
                 <Metrics metrics={formatMetrics(metricsById.get(hovered.id))} />
               </div>
@@ -280,30 +278,33 @@ const Flow = ({
         onClick={(event) => event.stopPropagation()}
         onMouseMove={(event) => event.stopPropagation()}
       >
-        <Button
-          type="text"
-          aria-label="Zoom in"
-          icon={<PlusOutlined />}
+        <IconButton
+          side="left"
+          label="Zoom in"
           onClick={() => {
             hasMoved.current = true;
             zoomIn({ duration: 200 });
           }}
-        />
-        <Button
-          type="text"
-          aria-label="Zoom out"
-          icon={<MinusOutlined />}
+        >
+          <Plus size={16} />
+        </IconButton>
+        <IconButton
+          side="left"
+          label="Zoom out"
           onClick={() => {
             hasMoved.current = true;
             zoomOut({ duration: 200 });
           }}
-        />
-        <Button
-          type="text"
-          aria-label="Show whole graph"
-          icon={<ExpandOutlined />}
+        >
+          <Minus size={16} />
+        </IconButton>
+        <IconButton
+          side="left"
+          label="Show whole graph"
           onClick={() => showOverview(400, insets)}
-        />
+        >
+          <Maximize size={16} />
+        </IconButton>
       </div>
     </div>
   );

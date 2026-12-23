@@ -9,15 +9,16 @@ export interface GraphTheme {
   outline: string;
   failed: string;
   failedText: string;
+  failedMark: string;
   failedGlow: string;
 }
 
 export const lightTheme: GraphTheme = {
   nodes: {
     unknown: "#c5cbd5",
-    running: "#4caf6a",
+    running: "#3dab6d",
     paused: "#a3aab5",
-    failed: "#cf1322",
+    failed: "#d92d20",
     topic: "#a9bfdf",
     "error-topic": "#d8dee7",
     connector: "#a994dd",
@@ -26,21 +27,22 @@ export const lightTheme: GraphTheme = {
   edge: "#c3cad4",
   activeEdge: "#8fa9cc",
   arrow: "#8595aa",
-  dot: "#2f6fc4",
-  text: "#1f2937",
-  halo: "#f5f7faee",
-  outline: "#1f2937",
-  failed: "#cf1322",
-  failedText: "#cf1322",
-  failedGlow: "#cf13222e",
+  dot: "#2f6fed",
+  text: "#14181f",
+  halo: "#f7f8faee",
+  outline: "#14181f",
+  failed: "#d92d20",
+  failedText: "#d92d20",
+  failedMark: "#ffffff",
+  failedGlow: "#d92d202e",
 };
 
 export const darkTheme: GraphTheme = {
   nodes: {
     unknown: "#4b5565",
-    running: "#3f9a5a",
+    running: "#37965d",
     paused: "#6b7280",
-    failed: "#ff4d4f",
+    failed: "#f97066",
     topic: "#41608f",
     "error-topic": "#343d4d",
     connector: "#6b55a8",
@@ -49,11 +51,12 @@ export const darkTheme: GraphTheme = {
   edge: "#3d4757",
   activeEdge: "#4d6c99",
   arrow: "#6f7f96",
-  dot: "#6ea8fe",
-  text: "#e5e9f0",
-  halo: "#0f131aee",
+  dot: "#6ea2ff",
+  text: "#e8ebf0",
+  halo: "#0d1015ee",
   outline: "#ffffff",
-  failed: "#cf1322",
-  failedText: "#ff7875",
-  failedGlow: "#ff4d4f40",
+  failed: "#f97066",
+  failedText: "#f97066",
+  failedMark: "#0d1015",
+  failedGlow: "#f9706640",
 };

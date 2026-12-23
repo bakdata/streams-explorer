@@ -1,0 +1,118 @@
+.positioner {
+  z-index: 10;
+  outline: 0;
+}
+
+.popup,
+.tooltip {
+  transform-origin: var(--transform-origin);
+  transition: opacity var(--fast), transform var(--fast);
+}
+
+.popup[data-starting-style],
+.popup[data-ending-style],
+.tooltip[data-starting-style],
+.tooltip[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+.popup {
+  min-width: var(--anchor-width);
+  max-width: var(--available-width);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-large);
+  outline: 0;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+
+.tooltip {
+  padding: 4px 8px;
+  border-radius: var(--radius-small);
+  background: var(--text);
+  color: var(--background);
+  font: var(--text-small);
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 11px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.filter input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+}
+
+.list {
+  max-height: min(424px, var(--available-height) - 80px);
+  padding: 4px;
+  overflow-y: auto;
+  outline: 0;
+  overscroll-behavior: contain;
+  scroll-padding: 4px;
+}
+
+.list:empty {
+  padding: 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 7px;
+  border-radius: var(--radius);
+  outline: 0;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.item[data-highlighted] {
+  background: var(--hover);
+}
+
+.item > span:not([class]) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.check {
+  display: flex;
+  margin-left: auto;
+  padding-left: 8px;
+}
+
+.note:not(:empty) {
+  padding: 8px 11px;
+  color: var(--text-muted);
+  font: var(--text-small);
+}
+
+.list:not(:empty) + .note:not(:empty) {
+  border-top: 1px solid var(--border);
+}
+
+@media (pointer: coarse) {
+  .filter input {
+    font-size: 16px;
+  }
+
+  .item {
+    height: 40px;
+  }
+}

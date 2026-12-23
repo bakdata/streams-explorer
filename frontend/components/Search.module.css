@@ -1,34 +1,9 @@
 .search {
-  flex: 1 1 220px;
+  flex: 1 1 200px;
   max-width: 480px;
 }
 
-.popup {
-  min-width: min(var(--content-width), 100vw - 424px);
-}
-
-.option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.option span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-@media (max-width: 960px) {
-  .popup {
-    min-width: min(var(--content-width), 100vw - 284px);
-  }
-}
-
 @media (max-width: 720px) {
-  .popup {
-    min-width: 0;
-  }
-
   .search {
     flex-basis: 100%;
     order: 1;

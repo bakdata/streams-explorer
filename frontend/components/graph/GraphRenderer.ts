@@ -12,7 +12,7 @@ import { lightTheme } from "./theme";
 
 export const CARD_ZOOM = 0.35;
 const STRAIGHT_EDGE_ZOOM = 0.12;
-const DOT_SIZE = 5;
+const DOT_RADIUS = 2.5;
 const DOT_SPEED = 55;
 const DOT_DISTANCE = 60;
 const DOT_INTERVAL = 1000 / 24;
@@ -313,7 +313,7 @@ export class GraphRenderer {
     context.globalAlpha = this.isInHoveredPipeline(node) ? 1 : 0.2;
     circle(radius * 1.9, this.theme.failedGlow);
     circle(radius, this.theme.failed);
-    context.fillStyle = "#fff";
+    context.fillStyle = this.theme.failedMark;
     const bar = radius * 0.24;
     context.fillRect(x - bar / 2, y - radius * 0.55, bar, radius * 0.65);
     context.fillRect(x - bar / 2, y + radius * 0.3, bar, bar);
@@ -428,6 +428,7 @@ export class GraphRenderer {
     this.lastMotion = time;
     this.transform(this.motion);
     this.motion.fillStyle = this.theme.dot;
+    this.motion.beginPath();
     for (const { x1, y1, x2, y2, bend } of this.moving) {
       const length = Math.abs(x2 - x1) + Math.abs(y2 - y1);
       const count = Math.max(
@@ -441,13 +442,10 @@ export class GraphRenderer {
         const end = 3 * u * t * t + t * t * t;
         const x = start * x1 + end * x2 + 3 * u * t * (u - t) * bend;
         const y = start * y1 + end * y2;
-        this.motion.fillRect(
-          x - DOT_SIZE / 2,
-          y - DOT_SIZE / 2,
-          DOT_SIZE,
-          DOT_SIZE
-        );
+        this.motion.moveTo(x + DOT_RADIUS, y);
+        this.motion.arc(x, y, DOT_RADIUS, 0, 2 * Math.PI);
       }
     }
+    this.motion.fill();
   }
 }

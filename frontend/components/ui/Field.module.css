@@ -1,0 +1,90 @@
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--control);
+  padding: 0 7px 0 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  line-height: normal;
+  text-align: start;
+  transition: border-color var(--fast), box-shadow var(--fast);
+}
+
+.field svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.field:hover {
+  border-color: var(--text-muted);
+}
+
+.field:focus-visible,
+.field:focus-within,
+.field[data-popup-open] {
+  border-color: var(--accent);
+  outline: 0;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.field > span:not([class]) {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.field {
+  cursor: pointer;
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  text-overflow: ellipsis;
+}
+
+.field input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.small {
+  gap: 4px;
+  height: 24px;
+  padding: 0 5px 0 7px;
+  border-radius: var(--radius-small);
+  font: var(--text-small);
+  line-height: normal;
+}
+
+.clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+.clear:hover {
+  background: var(--hover);
+}
+
+@media (pointer: coarse) {
+  .field input {
+    font-size: 16px;
+  }
+}

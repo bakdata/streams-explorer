@@ -1,22 +1,45 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
 :root {
   color-scheme: light dark;
 
-  --background: light-dark(#f5f7fa, #0f131a);
-  --surface: light-dark(#ffffff, #171b24);
-  --surface-raised: light-dark(#ffffff, #1b212c);
-  --surface-muted: light-dark(#f1f4f8, #11151d);
-  --border: light-dark(#dfe4ec, #2b3443);
-  --text: light-dark(#1f2937, #e5e9f0);
-  --text-muted: light-dark(#5b6880, #94a0b3);
-  --accent: light-dark(#2f6fc4, #6ea8fe);
-  --running: light-dark(#4caf6a, #4cb36c);
-  --paused: light-dark(#a3aab5, #6b7280);
-  --failed: light-dark(#cf1322, #ff7875);
-  --warning: light-dark(#b45309, #ffa940);
+  --background: light-dark(#f7f8fa, #0d1015);
+  --surface: light-dark(#ffffff, #161a21);
+  --surface-raised: light-dark(#ffffff, #1b2029);
+  --surface-muted: light-dark(#f2f4f7, #11141a);
+  --hover: light-dark(#1018280d, #ffffff12);
+  --pressed: light-dark(#1018281a, #ffffff1f);
+  --border: light-dark(#e3e6eb, #282e39);
+  --border-strong: light-dark(#d0d5dd, #39414f);
+  --text: light-dark(#14181f, #e8ebf0);
+  --text-muted: light-dark(#5c6675, #98a1b0);
+  --accent: light-dark(#2f6fed, #6ea2ff);
+  --code: light-dark(#1f58cc, #8db5ff);
+  --running: light-dark(#2a9d5c, #3fb871);
+  --paused: light-dark(#7b8595, #8a94a3);
+  --failed: light-dark(#d92d20, #f97066);
+  --on-status: light-dark(#ffffff, #0d1015);
+  --warning: light-dark(#b54708, #fdb022);
   --icon-tile: light-dark(transparent, #dfe5ee);
-  --shadow: 0 8px 28px light-dark(#0f172a1f, #00000073);
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --shadow:
+    0 1px 2px light-dark(#1018280d, #00000040),
+    0 8px 24px light-dark(#1018281a, #00000066);
+
+  --font: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --text-small: 400 12px/16px var(--font);
+  --text-body: 400 13px/20px var(--font);
+  --text-title: 600 14px/20px var(--font);
+
+  --control: 32px;
+  --gutter: 12px;
+  --radius-small: 6px;
+  --radius: 8px;
+  --radius-large: 12px;
+
+  --fast: 120ms cubic-bezier(0.2, 0, 0, 1);
+  --normal: 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 :root[data-theme="light"] {
@@ -27,16 +50,62 @@
   color-scheme: dark;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html,
 body,
 #root {
   height: 100%;
 }
 
+#root {
+  isolation: isolate;
+}
+
 body {
+  position: relative;
   margin: 0;
   overflow: hidden;
   background: var(--background);
   color: var(--text);
-  font-family: var(--font);
+  font: var(--text-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+button,
+input {
+  color: inherit;
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

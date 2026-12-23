@@ -1,0 +1,40 @@
+.segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  width: 204px;
+  height: var(--control);
+  padding: 2px;
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+}
+
+.segmented::before {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / var(--count));
+  height: calc(100% - 4px);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  transform: translateX(calc(100% * var(--index)));
+  transition: transform var(--normal);
+  content: "";
+}
+
+.segment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-small);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--fast);
+}
+
+.segment:hover,
+.segment[data-checked] {
+  color: var(--text);
+}

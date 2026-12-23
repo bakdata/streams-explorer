@@ -1,12 +1,14 @@
-import { CloseOutlined } from "@ant-design/icons";
-import { Button } from "antd";
+import { Dialog } from "@base-ui/react/dialog";
+import { X } from "lucide-react";
+import type { RefObject } from "react";
+import { useState } from "react";
 import type { Metric, Node } from "../lib/api/model";
 import Details from "./Details";
 import style from "./DetailsPanel.module.css";
 import type { AppStatus } from "./graph/model";
 import { formatMetrics } from "./graph/model";
-import { Metrics } from "./graph/NodeCard";
 import NodeIcon from "./NodeIcon";
+import button from "./ui/Button.module.css";
 
 const TYPE_NAMES: Record<string, string> = {
   "streaming-app": "Streaming app",
@@ -15,54 +17,84 @@ const TYPE_NAMES: Record<string, string> = {
   connector: "Connector",
 };
 
-interface DetailsPanelProps {
+interface ContentProps {
   node: Node;
   status: AppStatus | undefined;
   metric: Metric | undefined;
+}
+
+const Content = ({ node, status, metric }: ContentProps) => {
+  const metrics = formatMetrics(metric);
+  const pipelines = node.pipelines ?? [];
+  return (
+    <>
+      <header className={style.header}>
+        <NodeIcon type={node.node_type} size={36} status={status} />
+        <div className={style.heading}>
+          <Dialog.Title>{node.label}</Dialog.Title>
+          <p>
+            {[TYPE_NAMES[node.node_type] ?? node.node_type, ...pipelines]
+              .join(" · ")}
+          </p>
+        </div>
+        <Dialog.Close
+          className={`${button.button} ${button.icon}`}
+          aria-label="Close details"
+        >
+          <X size={16} />
+        </Dialog.Close>
+      </header>
+      {(status || metrics.length > 0) && (
+        <dl className={style.stats}>
+          {status && (
+            <div data-status={status}>
+              <dt>Status</dt>
+              <dd>{status}</dd>
+            </div>
+          )}
+          {metrics.map(({ name, value, warning }) => (
+            <div key={name} data-warning={warning}>
+              <dt>{name}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <div className={style.body}>
+        <Details key={node.id} nodeId={node.id} />
+      </div>
+    </>
+  );
+};
+
+interface DetailsPanelProps {
+  container: RefObject<HTMLElement | null>;
+  content: ContentProps | undefined;
   onClose: () => void;
 }
 
-const DetailsPanel = ({ node, status, metric, onClose }: DetailsPanelProps) => {
-  const metrics = formatMetrics(metric);
+const DetailsPanel = ({ container, content, onClose }: DetailsPanelProps) => {
+  const [shown, setShown] = useState(content);
+  if (content && content !== shown) setShown(content);
+
   return (
-    <aside
-      className={style.panel}
-      data-testid="details"
-      aria-label={`Details of ${node.label}`}
+    <Dialog.Root
+      open={!!content}
+      onOpenChange={(open) => !open && onClose()}
+      modal={false}
+      disablePointerDismissal
     >
-      <header className={style.header}>
-        <NodeIcon type={node.node_type} size={32} />
-        <div className={style.heading}>
-          <h2>{node.label}</h2>
-          <p>
-            {TYPE_NAMES[node.node_type] ?? node.node_type}
-            {node.pipelines && node.pipelines.length > 0
-              && ` · ${node.pipelines.join(", ")}`}
-          </p>
-        </div>
-        <Button
-          type="text"
-          aria-label="Close details"
-          icon={<CloseOutlined />}
-          onClick={onClose}
-        />
-      </header>
-      <div className={style.body}>
-        {(status || metrics.length > 0) && (
-          <p className={style.metrics}>
-            {status && (
-              <span className={style.status} data-status={status}>
-                {status}
-              </span>
-            )}
-            <span>
-              <Metrics metrics={metrics} />
-            </span>
-          </p>
-        )}
-        <Details key={node.id} nodeId={node.id} />
-      </div>
-    </aside>
+      <Dialog.Portal container={container}>
+        <Dialog.Popup
+          className={style.panel}
+          data-testid="details"
+          initialFocus={false}
+          finalFocus={false}
+        >
+          {shown && <Content {...shown} />}
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 };
 

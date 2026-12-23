@@ -1,0 +1,27 @@
+.switch {
+  display: flex;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: background-color var(--normal);
+}
+
+.switch[data-checked] {
+  background: var(--text);
+}
+
+.thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--surface);
+  transition: transform var(--normal);
+}
+
+.thumb[data-checked] {
+  transform: translateX(16px);
+}

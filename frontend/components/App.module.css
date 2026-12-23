@@ -5,16 +5,25 @@
 }
 
 .stage {
+  --controls-height: 106px;
+
   position: relative;
   flex: 1;
   min-height: 0;
   overflow: hidden;
 }
 
-.center {
+.center,
+.loading {
   position: absolute;
   inset: 0;
   display: grid;
   place-content: center;
-  padding: 16px;
+  justify-items: center;
+  gap: 12px;
+}
+
+.loading {
+  color: var(--text-muted);
+  animation: appear var(--normal) 200ms backwards;
 }

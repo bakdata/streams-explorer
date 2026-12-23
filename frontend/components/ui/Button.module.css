@@ -1,0 +1,44 @@
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--control);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: var(--text-body);
+  line-height: normal;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--fast), color var(--fast);
+}
+
+.button:hover,
+.button[data-popup-open] {
+  background: var(--hover);
+}
+
+.button:active {
+  background: var(--pressed);
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  background: none;
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.button svg {
+  flex: none;
+}
+
+.icon {
+  width: var(--control);
+  padding: 0;
+}

@@ -41,9 +41,8 @@ export interface Bounds {
 
 export type MeasureText = (text: string, font: string) => number;
 
-export const FONT_FAMILY =
-  'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-const LABEL_FONT = `600 12.5px ${FONT_FAMILY}`;
+export const FONT_FAMILY = '"Geist Variable", system-ui, sans-serif';
+const LABEL_FONT = `600 13px ${FONT_FAMILY}`;
 const CARD_PADDING = 62;
 const MIN_WIDTH = 130;
 const MIN_WIDTH_WITH_METRICS = 280;
@@ -99,37 +98,50 @@ const formatNumber = (value: number) =>
   value < 1e6 ? value.toLocaleString("en") : millify(value);
 
 export interface MetricText {
+  name: string;
+  value: string;
   text: string;
-  warning?: boolean;
+  warning: boolean;
 }
 
 export function formatMetrics(metric: Metric | undefined): MetricText[] {
   if (!metric) return [];
   const texts: MetricText[] = [];
   const add = (
-    value: number | null | undefined,
-    format: (value: number) => string,
+    name: string,
+    number: number | null | undefined,
+    value: (number: string) => string,
+    text: (value: string) => string,
     warning = false
   ) => {
-    if (typeof value === "number") texts.push({ text: format(value), warning });
+    if (typeof number !== "number") return;
+    const formatted = value(formatNumber(number));
+    texts.push({ name, value: formatted, text: text(formatted), warning });
   };
+  const plain = (number: string) => number;
+  const rate = (number: string) => `${number}/s`;
+  const available = metric.replicas_available;
   add(
+    "Replicas",
     metric.replicas,
-    (total) =>
-      `${
-        typeof metric.replicas_available === "number"
-          ? `${metric.replicas_available}/`
-          : ""
-      }${total} replicas`
+    (total) => typeof available === "number" ? `${available}/${total}` : total,
+    (value) => `${value} replicas`
   );
-  add(metric.connector_tasks, (n) => `${n} ${n === 1 ? "task" : "tasks"}`);
-  add(metric.messages_in, (n) => `in ${formatNumber(n)}/s`);
-  add(metric.messages_out, (n) => `out ${formatNumber(n)}/s`);
-  add(metric.topic_size, (n) => `size ${formatNumber(n)}`);
-  add(metric.consumer_read_rate, (n) => `read ${formatNumber(n)}/s`);
   add(
+    "Tasks",
+    metric.connector_tasks,
+    plain,
+    (value) => `${value} ${value === "1" ? "task" : "tasks"}`
+  );
+  add("In", metric.messages_in, rate, (value) => `in ${value}`);
+  add("Out", metric.messages_out, rate, (value) => `out ${value}`);
+  add("Size", metric.topic_size, plain, (value) => `size ${value}`);
+  add("Read", metric.consumer_read_rate, rate, (value) => `read ${value}`);
+  add(
+    "Lag",
     metric.consumer_lag,
-    (n) => `lag ${formatNumber(n)}`,
+    plain,
+    (value) => `lag ${value}`,
     (metric.consumer_lag ?? 0) > HIGH_LAG
   );
   return texts;

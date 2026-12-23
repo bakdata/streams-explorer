@@ -1,0 +1,73 @@
+.json {
+  width: 100%;
+  padding: 6px 0;
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+  font: 400 12px/20px var(--font-mono);
+}
+
+.row {
+  position: relative;
+  padding-right: 32px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.toggle {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.toggle svg {
+  transition: transform var(--fast);
+}
+
+.toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.copy {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  opacity: 0;
+}
+
+.row:hover .copy,
+.copy:focus-visible {
+  opacity: 1;
+}
+
+.string {
+  color: var(--code);
+}
+
+.number,
+.boolean,
+.object {
+  color: var(--warning);
+}
+
+@media (hover: none) {
+  .copy {
+    opacity: 1;
+  }
+}

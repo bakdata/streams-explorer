@@ -29,16 +29,13 @@ const NodeCard = ({ data, selected }: NodeProps<CardNode>) => {
       data-status={status}
       className={`${style.card} ${selected ? style.selected : ""}`}
     >
-      <NodeIcon type={node.type} />
+      <NodeIcon type={node.type} size={28} status={status} />
       <div>
         <div className={style.name}>{node.label}</div>
         <div className={style.metrics}>
           <Metrics metrics={metrics} />
         </div>
       </div>
-      {status && status !== "running" && (
-        <span className={style.badge}>{status}</span>
-      )}
     </div>
   );
 };

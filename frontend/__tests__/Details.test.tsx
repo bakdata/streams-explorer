@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import userEvent from "@testing-library/user-event";
 import nock from "nock";
 import React from "react";
 
-import { fireEvent, render, waitFor, within } from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
 import Details from "../components/Details";
 
 const renderWithClient = (ui: React.ReactElement) => {
@@ -174,9 +175,10 @@ describe("display node information", () => {
         )
       );
 
-    const { findByText, findByTestId, getByTestId } = renderWithClient(
-      <Details nodeId="atm-fraud-incoming-transactions-topic" />
-    );
+    const { findByText, findByRole, findByTestId, getByTestId } =
+      renderWithClient(
+        <Details nodeId="atm-fraud-incoming-transactions-topic" />
+      );
 
     await findByText("v2"); // get dropdown menu for schema version
     const schema2 = await findByTestId("schema");
@@ -185,10 +187,8 @@ describe("display node information", () => {
     expect(schema2).toHaveTextContent("Transaction2");
     expect(schema2).toHaveTextContent("longitude");
 
-    fireEvent.mouseDown(
-      within(getByTestId("schema-version")).getByRole("combobox")
-    );
-    fireEvent.click(await findByText("v1"));
+    await userEvent.click(getByTestId("schema-version"));
+    await userEvent.click(await findByRole("option", { name: "v1" }));
 
     await waitFor(() => {
       expect(getByTestId("schema-version")).toHaveTextContent("v1");

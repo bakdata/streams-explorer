@@ -1,0 +1,23 @@
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+}
+
+.icon {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.icon[data-type="error"] {
+  color: var(--failed);
+}
+
+.icon[data-type="warning"] {
+  color: var(--warning);
+}

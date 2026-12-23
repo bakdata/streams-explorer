@@ -1,4 +1,3 @@
-import { App as AntApp, ConfigProvider, theme as antTheme } from "antd";
 import type { ReactNode } from "react";
 import {
   createContext,
@@ -34,27 +33,6 @@ const getStoredMode = (): ThemeMode => {
   return THEME_MODES.find((mode) => mode === stored) ?? "system";
 };
 
-const sharedToken = {
-  borderRadius: 8,
-  fontFamily: "var(--font)",
-};
-
-const lightToken = {
-  ...sharedToken,
-  colorPrimary: "#2f6fc4",
-  colorText: "#1f2937",
-  colorBorder: "#d3dae4",
-};
-
-const darkToken = {
-  ...sharedToken,
-  colorPrimary: "#4a8be6",
-  colorText: "#e5e9f0",
-  colorBgContainer: "#1b212c",
-  colorBgElevated: "#1f2633",
-  colorBorder: "#364153",
-};
-
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const [mode, setMode] = useState(getStoredMode);
   const [isSystemDark, setIsSystemDark] = useState(
@@ -77,18 +55,5 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 
   const value = useMemo(() => ({ mode, setMode, isDark }), [mode, isDark]);
 
-  return (
-    <Context.Provider value={value}>
-      <ConfigProvider
-        theme={{
-          algorithm: isDark
-            ? antTheme.darkAlgorithm
-            : antTheme.defaultAlgorithm,
-          token: isDark ? darkToken : lightToken,
-        }}
-      >
-        <AntApp component={false} message={{ top: 64 }}>{children}</AntApp>
-      </ConfigProvider>
-    </Context.Provider>
-  );
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 };
