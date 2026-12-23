@@ -17,9 +17,9 @@
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@tanstack/react-query": "^5.108.9",
     "@xyflow/react": "^13.1.0",
-    "copy-to-clipboard": "^3.3.1",
+    "copy-to-clipboard": "^3.3.3",
     "lucide-react": "^1.94.0",
-    "millify": "^4.0.0",
+    "millify": "^4.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-resize-detector": "^12.3.1"
