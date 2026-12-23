@@ -159,6 +159,23 @@ test("keeps the chosen theme after a reload", async ({ page }) => {
   await expect.poll(() => brightness(page)).toBe("dark");
 });
 
+test("shows the whole graph next to the details", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 700 });
+  await mockApi(page);
+  await page.goto("/?focus-node=orders");
+  const panel = (await details(page).boundingBox())!;
+
+  await page.getByLabel("Show whole graph").click();
+  await expect.poll(async () => {
+    const boxes = await Promise.all(
+      ["app", "orders", "payments"].map((label) =>
+        card(page, label).boundingBox()
+      )
+    );
+    return Math.max(...boxes.map((box) => box ? box.x + box.width : Infinity));
+  }).toBeLessThan(panel.x);
+});
+
 test("fits on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockApi(page);

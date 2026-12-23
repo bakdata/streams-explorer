@@ -136,10 +136,13 @@ const Flow = ({
     activeEdges,
   ]);
 
-  const showOverview = useCallback((duration = 0) => {
+  const showOverview = useCallback((duration = 0, covered = NO_INSETS) => {
     if (model.nodes.length === 0) return;
     hasMoved.current = false;
-    setViewport(getOverview(model, width, height), { duration });
+    setViewport(
+      getOverview(model, width - covered.right, height - covered.bottom),
+      { duration }
+    );
   }, [model, width, height, setViewport]);
 
   const shownModel = useRef<GraphModel>(null);
@@ -299,7 +302,7 @@ const Flow = ({
           type="text"
           aria-label="Show whole graph"
           icon={<ExpandOutlined />}
-          onClick={() => showOverview(400)}
+          onClick={() => showOverview(400, insets)}
         />
       </div>
     </div>
