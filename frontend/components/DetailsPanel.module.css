@@ -45,7 +45,7 @@
 }
 
 .header button {
-  margin: 2px 0;
+  margin: calc((36px - var(--control)) / 2) 0;
 }
 
 .stats {

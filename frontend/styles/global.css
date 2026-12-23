@@ -4,27 +4,30 @@
 :root {
   color-scheme: light dark;
 
-  --background: light-dark(#f7f8fa, #0d1015);
-  --surface: light-dark(#ffffff, #161a21);
-  --surface-raised: light-dark(#ffffff, #1b2029);
-  --surface-muted: light-dark(#f2f4f7, #11141a);
+  --background: light-dark(#f7f8fa, #181b1f);
+  --surface: light-dark(#ffffff, #1d2126);
+  --surface-raised: light-dark(#ffffff, #23272c);
+  --surface-muted: light-dark(#f2f4f7, #1b1e23);
   --hover: light-dark(#1018280d, #ffffff12);
   --pressed: light-dark(#1018281a, #ffffff1f);
-  --border: light-dark(#e3e6eb, #282e39);
-  --border-strong: light-dark(#d0d5dd, #39414f);
-  --text: light-dark(#14181f, #e8ebf0);
-  --text-muted: light-dark(#5c6675, #98a1b0);
-  --accent: light-dark(#2f6fed, #6ea2ff);
-  --code: light-dark(#1f58cc, #8db5ff);
-  --running: light-dark(#2a9d5c, #3fb871);
-  --paused: light-dark(#7b8595, #8a94a3);
-  --failed: light-dark(#d92d20, #f97066);
-  --on-status: light-dark(#ffffff, #0d1015);
-  --warning: light-dark(#b54708, #fdb022);
-  --icon-tile: light-dark(transparent, #dfe5ee);
+  --border: light-dark(#e3e6eb, #32373e);
+  --border-strong: light-dark(#d0d5dd, #454b54);
+  --text: light-dark(#14181f, #dde0e4);
+  --text-muted: light-dark(#5c6675, #a4aab2);
+  --accent: light-dark(#2f6fed, #7aa5ec);
+  --code: light-dark(#1f58cc, #9dbcee);
+  --running: light-dark(#2a9d5c, #63be86);
+  --paused: light-dark(#7b8595, #90969e);
+  --failed: light-dark(#d92d20, #f07f77);
+  --on-status: light-dark(#ffffff, #181b1f);
+  --warning: light-dark(#b54708, #e9b364);
+  --icon-tile: light-dark(transparent, #cdd3dc);
+  --icon-filter: none;
+  --tooltip: light-dark(#14181f, #3b4048);
+  --on-tooltip: light-dark(#f7f8fa, #dde0e4);
   --shadow:
-    0 1px 2px light-dark(#1018280d, #00000040),
-    0 8px 24px light-dark(#1018281a, #00000066);
+    0 1px 2px light-dark(#1018280d, #0000002e),
+    0 8px 24px light-dark(#1018281a, #00000047);
 
   --font: "Geist Variable", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
@@ -48,6 +51,14 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+
+  --icon-filter: brightness(0.92) saturate(0.85);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control: 40px;
+  }
 }
 
 *,

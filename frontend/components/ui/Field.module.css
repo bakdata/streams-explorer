@@ -67,6 +67,7 @@ button.field {
 }
 
 .clear {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -84,6 +85,20 @@ button.field {
 }
 
 @media (pointer: coarse) {
+  .small {
+    height: var(--control);
+    padding: 0 11px;
+    border-radius: var(--radius);
+    font: var(--text-body);
+    line-height: normal;
+  }
+
+  .clear::after {
+    position: absolute;
+    inset: -10px;
+    content: "";
+  }
+
   .field input {
     font-size: 16px;
   }

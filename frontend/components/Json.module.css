@@ -1,9 +1,11 @@
 .json {
+  --row: 20px;
+
   width: 100%;
   padding: 6px 0;
   border-radius: var(--radius);
   background: var(--surface-muted);
-  font: 400 12px/20px var(--font-mono);
+  font: 400 12px/var(--row) var(--font-mono);
 }
 
 .row {
@@ -24,7 +26,7 @@
   align-items: center;
   justify-content: center;
   width: 20px;
-  height: 20px;
+  height: var(--row);
   padding: 0;
   border: 0;
   border-radius: 4px;
@@ -46,7 +48,7 @@
   top: 0;
   right: 6px;
   width: 20px;
-  height: 20px;
+  height: var(--row);
   border-radius: 4px;
   opacity: 0;
 }
@@ -64,6 +66,27 @@
 .boolean,
 .object {
   color: var(--warning);
+}
+
+@media (pointer: coarse) {
+  .json {
+    --row: 28px;
+  }
+
+  .row {
+    padding-right: 40px;
+  }
+
+  .copy {
+    right: 0;
+    width: 40px;
+  }
+
+  .toggle::after {
+    position: absolute;
+    inset: 0 0 0 -12px;
+    content: "";
+  }
 }
 
 @media (hover: none) {

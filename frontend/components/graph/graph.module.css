@@ -48,7 +48,7 @@
   border-color: var(--accent);
   box-shadow:
     0 0 0 1px var(--accent),
-    0 0 0 5px light-dark(#2f6fed24, #6ea2ff33);
+    0 0 0 5px light-dark(#2f6fed24, #7aa5ec33);
 }
 
 .name {
@@ -72,9 +72,9 @@
 }
 
 .card[data-type="topic"] {
-  --card: light-dark(#eff4fd, #172032);
+  --card: light-dark(#eff4fd, #1f2837);
 
-  border-color: light-dark(#d3e0f8, #2a3b5c);
+  border-color: light-dark(#d3e0f8, #384863);
 }
 
 .card[data-type="error-topic"] {
@@ -84,9 +84,9 @@
 }
 
 .card[data-type="connector"] {
-  --card: light-dark(#f5f2fc, #1f1b30);
+  --card: light-dark(#f5f2fc, #292535);
 
-  border-color: light-dark(#ddd4f2, #403764);
+  border-color: light-dark(#ddd4f2, #4a4262);
 }
 
 .card[data-status="paused"] {
@@ -94,9 +94,9 @@
 }
 
 .card[data-status="failed"] {
-  --card: light-dark(#fef1f0, #2a1718);
+  --card: light-dark(#fef1f0, #37211f);
 
-  border-color: light-dark(#f0a49d, #7e3530);
+  border-color: light-dark(#f0a49d, #894843);
 }
 
 .card[data-type]:hover {

@@ -5,7 +5,7 @@
 }
 
 .stage {
-  --controls-height: 106px;
+  --controls-height: calc(3 * var(--control) + 10px);
 
   position: relative;
   flex: 1;

@@ -16,7 +16,7 @@
 }
 
 .link > * {
-  height: 30px;
+  height: calc(var(--control) - 2px);
   border-radius: 7px;
 }
 
@@ -80,7 +80,7 @@
 
 .boneLink {
   width: 160px;
-  height: 32px;
+  height: var(--control);
   margin: 0;
   border-radius: var(--radius);
 }

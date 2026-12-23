@@ -1,7 +1,7 @@
 .viewport {
   position: fixed;
   z-index: 20;
-  top: calc(56px + var(--gutter));
+  top: calc(var(--control) + 3 * var(--gutter));
   left: 50%;
   display: flex;
   flex-direction: column;
@@ -41,6 +41,6 @@
 
 @media (max-width: 720px) {
   .viewport {
-    top: calc(96px + var(--gutter));
+    top: calc(2 * var(--control) + 8px + 3 * var(--gutter));
   }
 }

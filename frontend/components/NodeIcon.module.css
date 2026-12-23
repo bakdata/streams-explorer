@@ -7,6 +7,7 @@
 .icon img {
   border-radius: 25%;
   background: var(--icon-tile);
+  filter: var(--icon-filter);
 }
 
 .icon svg {

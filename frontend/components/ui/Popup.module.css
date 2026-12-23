@@ -32,8 +32,8 @@
 .tooltip {
   padding: 4px 8px;
   border-radius: var(--radius-small);
-  background: var(--text);
-  color: var(--background);
+  background: var(--tooltip);
+  color: var(--on-tooltip);
   font: var(--text-small);
 }
 
@@ -64,6 +64,10 @@
   outline: 0;
   overscroll-behavior: contain;
   scroll-padding: 4px;
+}
+
+.list:only-child {
+  max-height: min(424px, var(--available-height) - 2px);
 }
 
 .list:empty {
